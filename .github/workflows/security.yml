@@ -89,6 +89,13 @@ jobs:
               fi
             done
           fi
+          # Gitleaks는 --gitleaks-ignore-path와 별도로 source 루트의 설정 파일도 읽으므로 base 내용만 남긴다.
+          for f in .gitleaks.toml .gitleaksignore; do
+            rm -f "$f"
+            if [ -n "$BASE" ] && git cat-file -e "$BASE:$f" 2>/dev/null; then
+              git show "$BASE:$f" > "$f"
+            fi
+          done
           # --redact: 찾은 값은 로그에 남기지 않는다. 인라인 gitleaks:allow도 무시한다.
           "$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose \
             --config "$CONFIG" --gitleaks-ignore-path "$IGNORE" --ignore-gitleaks-allow \
