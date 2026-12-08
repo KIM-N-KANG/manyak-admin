@@ -11,6 +11,11 @@ on:
 permissions:
   contents: read
 
+# 서로 다른 PR head는 별도 그룹으로 두고, 실행 중인 검사를 취소하지 않는다.
+concurrency:
+  group: security-${{ github.event.pull_request.number || github.ref }}-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
 jobs:
   gitleaks:
     name: gitleaks
@@ -24,6 +29,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Install gitleaks
         run: |
@@ -42,14 +48,48 @@ jobs:
           PUSH_AFTER: ${{ github.event.after }}
         run: |
           if [ "$EVENT" = "pull_request" ]; then
+            BASE="$PR_BASE"
+            HEAD="$PR_HEAD"
             RANGE="$PR_BASE..$PR_HEAD"
           elif [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ] \
             && git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
+            BASE="$PUSH_BEFORE"
+            HEAD="$PUSH_AFTER"
             RANGE="$PUSH_BEFORE..$PUSH_AFTER"
           else
             # 새 브랜치이거나 이전 커밋을 찾을 수 없으면(강제 push) 함께 push된 커밋을 가릴 수 없어 그 커밋에서 닿는 히스토리 전체를 본다.
+            BASE=""
+            HEAD="$PUSH_AFTER"
             RANGE="$PUSH_AFTER"
           fi
           echo "검사 범위: $RANGE"
-          # --redact: 찾은 값은 로그에 남기지 않는다. 찾으면 종료 코드 1로 잡이 실패한다.
-          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose --log-opts="$RANGE" .
+          if [ "$EVENT" = "pull_request" ]; then
+            git cat-file -e "$HEAD^{commit}" || { echo "::error::PR head 커밋을 찾을 수 없습니다"; exit 1; }
+          fi
+
+          # PR이 바꾼 설정으로 이번 검사를 우회하지 못하도록 기준 커밋의 설정만 쓴다.
+          CONFIG="$RUNNER_TEMP/gitleaks.toml"
+          IGNORE="$RUNNER_TEMP/gitleaksignore"
+          if [ -n "$BASE" ] && git cat-file -e "$BASE:.gitleaks.toml" 2>/dev/null; then
+            git show "$BASE:.gitleaks.toml" > "$CONFIG"
+            echo "설정: base의 .gitleaks.toml"
+          else
+            printf '[extend]\nuseDefault = true\n' > "$CONFIG"
+            echo "설정: 기본 규칙(base에 .gitleaks.toml 없음)"
+          fi
+          if [ -n "$BASE" ] && git cat-file -e "$BASE:.gitleaksignore" 2>/dev/null; then
+            git show "$BASE:.gitleaksignore" > "$IGNORE"
+          else
+            : > "$IGNORE"
+          fi
+          if [ -n "$BASE" ]; then
+            for f in .gitleaks.toml .gitleaksignore; do
+              if ! git diff --quiet "$BASE" "$HEAD" -- "$f"; then
+                echo "::warning file=$f::이 PR이 ${f}를 바꿨습니다. 이번 검사는 base 설정으로 돌고, 바뀐 허용 목록은 base에 머지된 뒤에만 적용됩니다."
+              fi
+            done
+          fi
+          # --redact: 찾은 값은 로그에 남기지 않는다. 인라인 gitleaks:allow도 무시한다.
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose \
+            --config "$CONFIG" --gitleaks-ignore-path "$IGNORE" --ignore-gitleaks-allow \
+            --log-opts="$RANGE" .
