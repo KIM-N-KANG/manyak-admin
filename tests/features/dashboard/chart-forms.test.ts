@@ -694,7 +694,13 @@ it('가입자 카드는 탈퇴 포함 누적과 오늘 값을 표시하고 전�
 
   expect(button.getAttribute('aria-describedby')).toBe(tooltip.id);
   expect(tooltip.textContent).toContain(
-    '탈퇴한 회원을 포함한 가입자 수입니다. 현재 회원 1,240명, 누적 탈퇴 60명이며 팀 계정은 제외합니다.',
+    '회원 총수는 탈퇴한 회원을 포함한 전체 회원 계정 행 수이며, 재가입으로 연동을 넘긴 예전 계정도 포함합니다. 현재 회원 1,240명, 누적 탈퇴 60명입니다.',
+  );
+  expect(tooltip.textContent).toContain(
+    '계산 선택 기간의 일별 신규 가입자 수 합이며 신규 가입자는 사용자 가입 탭과 같음',
+  );
+  expect(tooltip.textContent).toContain(
+    '누적은 전체 회원 계정 수이며 재가입으로 연동을 넘긴 예전 계정도 셈',
   );
   fireEvent.keyDown(button, { key: 'Escape' });
   await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull());

@@ -8,6 +8,7 @@ import {
   activityHoursDefinitionStart,
   metricDefinitions,
   overviewAiCostDefinition,
+  overviewSignupDefinition,
 } from './metric-definitions-data';
 
 export const MetricScope = createContext('');
@@ -15,7 +16,7 @@ export const MetricScope = createContext('');
 export const definitionTitles: Record<string, Record<string, number>> = {
   overview: {
     '오늘 활성 사용자': 76,
-    가입자: 77,
+    가입자: overviewSignupDefinition,
     '스토리 생성': 77,
     'AI 비용': overviewAiCostDefinition,
     '채팅 시작': 77,
