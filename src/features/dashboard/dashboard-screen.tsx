@@ -146,10 +146,10 @@ export function DashboardScreen() {
           />
           {key === 'joined' && s ? (
             <p className="mt-2">
-              회원 총수는 탈퇴한 회원을 포함한 전체 회원 계정 행 수이며,
-              재가입으로 연동을 넘긴 예전 계정도 포함합니다. 현재 회원{' '}
+              탈퇴한 회원을 포함한 가입자 수입니다. 현재 회원{' '}
               {s.members.active.toLocaleString('ko-KR')}명, 누적 탈퇴{' '}
-              {s.members.withdrawn.toLocaleString('ko-KR')}명입니다.
+              {s.members.withdrawn.toLocaleString('ko-KR')}명이며 팀 계정은
+              제외합니다.
             </p>
           ) : null}
         </HelpTooltip>
