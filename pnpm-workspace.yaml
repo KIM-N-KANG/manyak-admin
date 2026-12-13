@@ -6,7 +6,13 @@ allowBuilds:
   esbuild: false
   msw: false
 
+# Transitive dependency version floors. Remove one when its parent declares a
+# range at or above the floor, then confirm with pnpm install, pnpm why and
+# pnpm audit --prod (see the KNK-2458 PR).
 overrides:
+  # From next (direct, ^2.9.19). Remove when next declares ^2.11.0 or higher.
   baseline-browser-mapping@2: ^2.11.0
+  # From @babel/helper-compilation-targets (^4.24.0) via styled-jsx via next. Remove when that range is ^4.28.7 or higher.
   browserslist@4: ^4.28.7
+  # From postcss (^1.2.1), pinned by next. Remove when that range is ^1.2.2 or higher.
   source-map-js@1: ^1.2.2
