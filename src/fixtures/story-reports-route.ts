@@ -157,22 +157,32 @@ export function storyReportsFixture(
       truncated: rows.length > 200,
     });
 
-  const input = JSON.parse(body!) as {
-    resolution: NonNullable<FixtureReport['resolution']>;
-    reportedUntil: string;
-    takedownReasonCode?: string;
-    takedownReasonDetail?: string;
+  // 생성 Zod는 서버 OpenAPI대로 필수 필드의 null을 통과시킨다. 서버 서비스와 같이 여기서 거절한다.
+  const parsed = JSON.parse(body!) as {
+    resolution?: FixtureReport['resolution'];
+    reportedUntil?: string | null;
+    takedownReasonCode?: string | null;
+    takedownReasonDetail?: string | null;
+    reason?: string | null;
   };
-  const code = input.takedownReasonCode ?? null;
-  const detail = input.takedownReasonDetail ?? null;
+  const code = parsed.takedownReasonCode ?? null;
+  const detail = parsed.takedownReasonDetail ?? null;
 
-  // 서버 OpenAPI에 없는 교차 조건을 서버 서비스(StoryReportResolutionService.validate)와 같이 400으로 거절한다.
+  // 서버 서비스(StoryReportResolutionService.validate)와 같이 필수 값의 null·누락·공백과 OpenAPI에 없는 교차 조건을 400으로 거절한다.
   if (
-    (input.resolution === 'TAKEN_DOWN') !== (code !== null) ||
+    !parsed.resolution ||
+    !parsed.reportedUntil ||
+    !parsed.reason?.trim() ||
+    parsed.reason.length > 500 ||
+    (parsed.resolution === 'TAKEN_DOWN') !== (code !== null) ||
     (code === 'ETC' ? !detail?.trim() || detail.length > 100 : detail !== null)
   )
     return bffError(request, 400, '신고 처리 요청이 올바르지 않습니다.');
 
+  const input = {
+    resolution: parsed.resolution,
+    reportedUntil: parsed.reportedUntil,
+  };
   let takenDown = false;
 
   if (input.resolution === 'TAKEN_DOWN') {

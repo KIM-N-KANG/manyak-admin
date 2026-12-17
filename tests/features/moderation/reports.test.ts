@@ -449,3 +449,52 @@ it('사유별 신고 수 맵에 빠진 사유는 0으로 본다', () => {
   expect(reasonCount({ SPAM: 2 }, 'INAPPROPRIATE')).toBe(0);
   expect(reasonCount({}, 'ETC')).toBe(0);
 });
+
+it.each([
+  { resolution: null },
+  { resolution: undefined },
+  { reportedUntil: null },
+  { reportedUntil: undefined },
+  { reason: null },
+  { reason: undefined },
+  { resolution: 'TAKEN_DOWN', takedownReasonCode: null },
+  {
+    resolution: 'TAKEN_DOWN',
+    takedownReasonCode: 'ETC',
+    takedownReasonDetail: null,
+  },
+])(
+  '고정 데이터 처리는 서버와 같이 %j를 400으로 거절하고 신고를 닫지 않는다',
+  async (override) => {
+    const storyId = stories[1].storyId;
+    const before = await detail(storyId);
+    const response = await resolve(storyId, {
+      resolution: 'NO_VIOLATION',
+      reportedUntil: before.body.latestOpenReportedAt,
+      ...override,
+    });
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({
+      status: 400,
+      code: 'BAD_REQUEST',
+    });
+    expect((await detail(storyId)).body.openReportCount).toBe(
+      before.body.openReportCount,
+    );
+  },
+);
+
+it('고정 데이터 처리는 서버와 같이 사유 분류와 상세의 null을 생략으로 본다', async () => {
+  const storyId = stories[1].storyId;
+  const { body } = await detail(storyId);
+  const response = await resolve(storyId, {
+    resolution: 'NO_VIOLATION',
+    reportedUntil: body.latestOpenReportedAt,
+    takedownReasonCode: null,
+    takedownReasonDetail: null,
+  });
+
+  expect(response.status).toBe(200);
+  expect((await detail(storyId)).body.openReportCount).toBe(0);
+});
