@@ -18,6 +18,7 @@ export const navigation = [
       ['/members', '회원'],
       ['/stories', '스토리'],
       ['/moderation/submissions', '검수 제출'],
+      ['/moderation/reports', '신고 처리'],
       ['/originals', '오리지널'],
       ['/home-sections', '홈 섹션'],
       ['/chats', '채팅'],

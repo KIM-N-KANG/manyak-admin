@@ -2087,4 +2087,70 @@ export const adminOperations = [
     body: schemas.DeleteThumbnail1Body,
     bodyRequired: true,
   },
+  {
+    path: '/api/v1/admin/moderation/reports',
+    method: 'GET',
+    parameters: [
+      {
+        name: 'page',
+        in: 'query',
+        required: true,
+        schema: { type: 'integer', format: 'int32', minimum: 1 },
+      },
+      {
+        name: 'size',
+        in: 'query',
+        required: true,
+        schema: { type: 'integer', format: 'int32', maximum: 100, minimum: 1 },
+      },
+      {
+        name: 'sort',
+        in: 'query',
+        required: true,
+        schema: { type: 'string', pattern: 'oldestReportedAt' },
+      },
+      {
+        name: 'order',
+        in: 'query',
+        required: true,
+        schema: { type: 'string', pattern: 'asc|desc' },
+      },
+    ],
+    params: undefined,
+    query: schemas.OpenReportsQueryParams,
+    body: undefined,
+    bodyRequired: false,
+  },
+  {
+    path: '/api/v1/admin/moderation/stories/{storyId}/reports',
+    method: 'GET',
+    parameters: [
+      {
+        name: 'storyId',
+        in: 'path',
+        required: true,
+        schema: { type: 'string', format: 'uuid' },
+      },
+    ],
+    params: schemas.StoryReportsParams,
+    query: undefined,
+    body: undefined,
+    bodyRequired: false,
+  },
+  {
+    path: '/api/v1/admin/moderation/stories/{storyId}/reports/resolve',
+    method: 'POST',
+    parameters: [
+      {
+        name: 'storyId',
+        in: 'path',
+        required: true,
+        schema: { type: 'string', format: 'uuid' },
+      },
+    ],
+    params: schemas.ResolveReportsParams,
+    query: undefined,
+    body: schemas.ResolveReportsBody,
+    bodyRequired: true,
+  },
 ];

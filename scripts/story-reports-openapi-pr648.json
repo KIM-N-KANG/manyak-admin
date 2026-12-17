@@ -1,0 +1,363 @@
+{
+  "x-source": {
+    "repository": "KIM-N-KANG/manyak-server",
+    "pullRequest": 648,
+    "commit": "ae637683e7d12a8abb3d2ea3a2c7d5894aeb99c4",
+    "input": "/v3/api-docs"
+  },
+  "paths": {
+    "/api/v1/admin/moderation/reports": {
+      "get": {
+        "tags": ["Admin Moderation"],
+        "operationId": "openReports",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "oldestReportedAt"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "asc|desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReportPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/moderation/stories/{storyId}/reports": {
+      "get": {
+        "tags": ["Admin Moderation"],
+        "operationId": "storyReports",
+        "parameters": [
+          {
+            "name": "storyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminStoryReports"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/moderation/stories/{storyId}/reports/resolve": {
+      "post": {
+        "tags": ["Admin Moderation"],
+        "operationId": "resolveReports",
+        "parameters": [
+          {
+            "name": "storyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoryReportResolveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryReportResolveResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdminReportPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminReportSummary"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "AdminReportSummary": {
+        "type": "object",
+        "properties": {
+          "story": {
+            "$ref": "#/components/schemas/AdminReportedStory"
+          },
+          "openReportCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reasonCounts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "미처리 신고의 사유별 수. SPAM, INAPPROPRIATE, ETC 키를 항상 싣는다"
+          },
+          "oldestReportedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "latestReportedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "마이크로초까지. 신고 처리의 reportedUntil로 그대로 보낸다"
+          },
+          "elapsedSeconds": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "AdminReportedStory": {
+        "type": "object",
+        "properties": {
+          "storyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["DRAFT", "PUBLISHED"]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["PUBLIC", "PRIVATE"]
+          },
+          "takenDownAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "deletedAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          }
+        }
+      },
+      "AdminStoryReportItem": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": ["SPAM", "INAPPROPRIATE", "ETC"]
+          },
+          "detail": {
+            "type": ["string", "null"]
+          },
+          "reportedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolution": {
+            "type": ["string", "null"],
+            "enum": ["TAKEN_DOWN", "NO_VIOLATION", "STORY_DELETED"]
+          },
+          "resolvedAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          }
+        }
+      },
+      "AdminStoryReports": {
+        "type": "object",
+        "properties": {
+          "storyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "story": {
+            "$ref": "#/components/schemas/AdminReportedStory"
+          },
+          "openReportCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "latestOpenReportedAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "가장 최근 미처리 신고의 접수 시각. 신고 처리의 reportedUntil로 보낸다"
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminStoryReportItem"
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "StoryReportResolveRequest": {
+        "type": "object",
+        "properties": {
+          "resolution": {
+            "type": ["string", "null"],
+            "enum": ["TAKEN_DOWN", "NO_VIOLATION", "STORY_DELETED"]
+          },
+          "reportedUntil": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "관리자가 본 가장 최근 신고의 접수 시각. 마이크로초 단위로 비교"
+          },
+          "takedownReasonCode": {
+            "type": ["string", "null"],
+            "description": "TAKEN_DOWN일 때 필수, 다른 결과에서는 생략 또는 null",
+            "enum": [
+              "SEXUAL_CONTENT",
+              "COPYRIGHT_INFRINGEMENT",
+              "HATE_SPEECH",
+              "ETC"
+            ]
+          },
+          "takedownReasonDetail": {
+            "type": ["string", "null"],
+            "description": "takedownReasonCode가 ETC일 때 필수, 다른 경우 생략 또는 null",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "reason": {
+            "type": ["string", "null"],
+            "maxLength": 500,
+            "minLength": 1,
+            "pattern": "(?sU).*\\S.*"
+          }
+        },
+        "required": ["reason", "reportedUntil", "resolution"]
+      },
+      "StoryReportResolveResponse": {
+        "type": "object",
+        "properties": {
+          "storyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resolution": {
+            "type": "string",
+            "enum": ["TAKEN_DOWN", "NO_VIOLATION", "STORY_DELETED"]
+          },
+          "resolvedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "takenDown": {
+            "type": "boolean"
+          },
+          "remainingOpenCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      }
+    }
+  }
+}
