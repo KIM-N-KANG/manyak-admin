@@ -2087,4 +2087,65 @@ export const adminOperations = [
     body: schemas.DeleteThumbnail1Body,
     bodyRequired: true,
   },
+  {
+    path: '/api/v1/admin/moderation/reports',
+    method: 'GET',
+    parameters: [
+      {
+        name: 'query',
+        in: 'query',
+        required: true,
+        schema: {
+          type: 'object',
+          properties: {
+            page: { type: 'integer', format: 'int32', minimum: 1 },
+            size: {
+              type: 'integer',
+              format: 'int32',
+              minimum: 1,
+              maximum: 100,
+            },
+            sort: { type: 'string', enum: ['oldestReportedAt'] },
+            order: { type: 'string', enum: ['asc', 'desc'] },
+          },
+        },
+      },
+    ],
+    params: undefined,
+    query: schemas.StoryReportsQueryParams,
+    body: undefined,
+    bodyRequired: false,
+  },
+  {
+    path: '/api/v1/admin/moderation/stories/{storyId}/reports',
+    method: 'GET',
+    parameters: [
+      {
+        name: 'storyId',
+        in: 'path',
+        required: true,
+        schema: { type: 'string', format: 'uuid' },
+      },
+    ],
+    params: schemas.StoryReportDetailParams,
+    query: undefined,
+    body: undefined,
+    bodyRequired: false,
+  },
+  {
+    path: '/api/v1/admin/moderation/stories/{storyId}/reports/resolve',
+    method: 'POST',
+    parameters: [
+      {
+        name: 'storyId',
+        in: 'path',
+        required: true,
+        schema: { type: 'string', format: 'uuid' },
+      },
+    ],
+    params: schemas.ResolveStoryReportsParams,
+    query: undefined,
+    body: schemas.ResolveStoryReportsBody,
+    bodyRequired: true,
+  },
 ];

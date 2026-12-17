@@ -84,6 +84,60 @@ const cases: [string, string, string, unknown?][] = [
     `/moderation/stories/${id}/takedown`,
     { reasonCode: 'ETC', reasonDetail: '실존 인물 비방' },
   ],
+  ['GET', '/moderation/reports', '/moderation/reports'],
+  [
+    'GET',
+    '/moderation/reports?page=2&size=20&sort=oldestReportedAt&order=asc',
+    '/moderation/reports?page=2&size=20&sort=oldestReportedAt&order=asc',
+  ],
+  [
+    'GET',
+    `/moderation/stories/${id}/reports`,
+    `/moderation/stories/${id}/reports`,
+  ],
+  [
+    'POST',
+    `/moderation/stories/${id}/reports/resolve`,
+    `/moderation/stories/${id}/reports/resolve`,
+    {
+      resolution: 'TAKEN_DOWN',
+      reportedUntil: '2026-12-17T03:00:00.654321Z',
+      takedownReasonCode: 'COPYRIGHT_INFRINGEMENT',
+      reason: '원작 문장 그대로 옮김 확인',
+    },
+  ],
+  [
+    'POST',
+    `/moderation/stories/${id}/reports/resolve`,
+    `/moderation/stories/${id}/reports/resolve`,
+    {
+      resolution: 'TAKEN_DOWN',
+      reportedUntil: '2026-12-17T03:00:00.654321Z',
+      takedownReasonCode: 'ETC',
+      takedownReasonDetail: '실존 인물 비방',
+      reason: '확인',
+    },
+  ],
+  [
+    'POST',
+    `/moderation/stories/${id}/reports/resolve`,
+    `/moderation/stories/${id}/reports/resolve`,
+    {
+      resolution: 'NO_VIOLATION',
+      reportedUntil: '2026-12-17T03:00:00.654321Z',
+      reason: '문제 없음 확인',
+    },
+  ],
+  [
+    'POST',
+    `/moderation/stories/${id}/reports/resolve`,
+    `/moderation/stories/${id}/reports/resolve`,
+    {
+      resolution: 'STORY_DELETED',
+      reportedUntil: '2026-12-17T03:00:00.654321Z',
+      reason: '작성자가 삭제함',
+    },
+  ],
   ['GET', '/stories?deleted=include', '/stories?deleted=include'],
   [
     'GET',
@@ -1333,6 +1387,101 @@ it.each([
     (await invoke('POST', `/moderation/stories/${id}/takedown`, body)).status,
   ).toBe(400);
   expect(fetchMock).not.toHaveBeenCalled();
+});
+
+const resolveBase = {
+  resolution: 'NO_VIOLATION',
+  reportedUntil: '2026-12-17T03:00:00.654321Z',
+  reason: '확인',
+};
+
+it.each([
+  {},
+  { ...resolveBase, resolution: 'DELETED' },
+  { ...resolveBase, reportedUntil: undefined },
+  { ...resolveBase, reportedUntil: '어제' },
+  { ...resolveBase, reason: '   ' },
+  { ...resolveBase, reason: 'x'.repeat(501) },
+  { ...resolveBase, takedownReasonCode: 'SEXUAL_CONTENT' },
+  { ...resolveBase, takedownReasonDetail: '사유' },
+  { ...resolveBase, resolution: 'STORY_DELETED', takedownReasonCode: 'ETC' },
+  { ...resolveBase, resolution: 'TAKEN_DOWN' },
+  { ...resolveBase, resolution: 'TAKEN_DOWN', takedownReasonCode: 'ETC' },
+  {
+    ...resolveBase,
+    resolution: 'TAKEN_DOWN',
+    takedownReasonCode: 'ETC',
+    takedownReasonDetail: ' ',
+  },
+  {
+    ...resolveBase,
+    resolution: 'TAKEN_DOWN',
+    takedownReasonCode: 'ETC',
+    takedownReasonDetail: 'x'.repeat(101),
+  },
+  {
+    ...resolveBase,
+    resolution: 'TAKEN_DOWN',
+    takedownReasonCode: 'HATE_SPEECH',
+    takedownReasonDetail: '사유',
+  },
+])('신고 처리의 잘못된 본문 %j는 업스트림 호출 전에 거부한다', async (body) => {
+  const fetchMock = vi.fn();
+
+  vi.stubGlobal('fetch', fetchMock);
+  expect(
+    (await invoke('POST', `/moderation/stories/${id}/reports/resolve`, body))
+      .status,
+  ).toBe(400);
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it.each([
+  ['GET', '/moderation/reports?sort=latestReportedAt'],
+  ['GET', '/moderation/reports?order=up'],
+  ['GET', '/moderation/reports?size=101'],
+  ['GET', '/moderation/reports?status=OPEN'],
+  ['GET', '/moderation/stories/bad/reports'],
+])(
+  '신고 조회의 잘못된 %s %s는 업스트림 전에 거부한다',
+  async (method, path) => {
+    const fetchMock = vi.fn();
+
+    vi.stubGlobal('fetch', fetchMock);
+    expect((await invoke(method, path)).status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  },
+);
+
+it('신고 처리는 마이크로초 reportedUntil 원문과 서버 409 구분 코드를 그대로 전달한다', async () => {
+  const conflict = JSON.stringify({
+    status: 409,
+    code: 'STORY_NOT_TAKEDOWNABLE',
+    message: '공개 중단할 수 없는 스토리',
+  });
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValue(new Response(conflict, { status: 409 }));
+  const body = {
+    resolution: 'TAKEN_DOWN',
+    reportedUntil: '2026-12-17T03:00:00.654321Z',
+    takedownReasonCode: 'SEXUAL_CONTENT',
+    reason: '확인',
+  };
+
+  vi.stubGlobal('fetch', fetchMock);
+
+  const response = await invoke(
+    'POST',
+    `/moderation/stories/${id}/reports/resolve`,
+    body,
+  );
+
+  expect(response.status).toBe(409);
+  expect(await response.text()).toBe(conflict);
+  expect(JSON.parse(fetchMock.mock.calls[0][1].body).reportedUntil).toBe(
+    '2026-12-17T03:00:00.654321Z',
+  );
 });
 
 it('공지와 스토리 동시 지정의 서버 400을 원문대로 전달한다', async () => {

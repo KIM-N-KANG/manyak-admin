@@ -1,4 +1,5 @@
 import { applyHomeSectionsOverlay } from './overlay-home-sections-openapi.mjs';
+import { applyStoryReportsDraft } from './overlay-story-reports-openapi.mjs';
 
 const javaNonBlank = '(?sU).*\\S.*';
 // Java UNICODE_CHARACTER_CLASS의 White_Space와 DOTALL 의미를 플래그 없는 ECMAScript 문자 클래스로 옮긴다.
@@ -6,7 +7,9 @@ const ecmaNonBlank = String.raw`[\s\S]*[^\u0009-\u000D\u0020\u0085\u00A0\u1680\u
 
 /** 원본 스냅샷은 보존하고 생성 입력의 Java 정규식·정수 열거값·JSON 객체 미디어 표기를 변환한다. */
 export default function transformAdminOpenapi(document) {
-  const result = applyHomeSectionsOverlay(structuredClone(document));
+  const result = applyStoryReportsDraft(
+    applyHomeSectionsOverlay(structuredClone(document)),
+  );
 
   function visit(value) {
     if (!value || typeof value !== 'object') return;

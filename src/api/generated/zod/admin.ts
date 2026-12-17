@@ -2654,3 +2654,161 @@ export const DeleteThumbnail1Body = zod.object({
 });
 
 export const DeleteThumbnail1Response = zod.unknown();
+
+export const storyReportsQueryQuerySizeMax = 100;
+
+export const StoryReportsQueryParams = zod.object({
+  query: zod.object({
+    page: zod.number().min(1).optional(),
+    size: zod.number().min(1).max(storyReportsQueryQuerySizeMax).optional(),
+    sort: zod.enum(['oldestReportedAt']).optional(),
+    order: zod.enum(['asc', 'desc']).optional(),
+  }),
+});
+
+export const StoryReportsResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      story: zod.object({
+        storyId: zod.uuid(),
+        title: zod.string(),
+        status: zod.enum(['DRAFT', 'PUBLISHED']),
+        visibility: zod.enum(['PUBLIC', 'PRIVATE']),
+        takenDownAt: zod.iso.datetime({ offset: true }).nullable(),
+        deletedAt: zod.iso.datetime({ offset: true }).nullable(),
+      }),
+      openReportCount: zod.number(),
+      reasonCounts: zod.object({
+        SPAM: zod.number(),
+        INAPPROPRIATE: zod.number(),
+        ETC: zod.number(),
+      }),
+      oldestReportedAt: zod.iso.datetime({ offset: true }),
+      latestReportedAt: zod.iso.datetime({ offset: true }),
+      elapsedSeconds: zod.number(),
+    }),
+  ),
+  page: zod.number(),
+  size: zod.number(),
+  totalElements: zod.number(),
+  totalPages: zod.number(),
+});
+
+export const StoryReportDetailParams = zod.object({
+  storyId: zod.uuid(),
+});
+
+export const StoryReportDetailResponse = zod.object({
+  storyId: zod.uuid(),
+  story: zod.object({
+    storyId: zod.uuid(),
+    title: zod.string(),
+    status: zod.enum(['DRAFT', 'PUBLISHED']),
+    visibility: zod.enum(['PUBLIC', 'PRIVATE']),
+    takenDownAt: zod.iso.datetime({ offset: true }).nullable(),
+    deletedAt: zod.iso.datetime({ offset: true }).nullable(),
+  }),
+  reports: zod.array(
+    zod.object({
+      reason: zod.enum(['SPAM', 'INAPPROPRIATE', 'ETC']),
+      detail: zod.string().nullable(),
+      reportedAt: zod.iso.datetime({ offset: true }),
+      resolution: zod
+        .union([
+          zod.literal('TAKEN_DOWN'),
+          zod.literal('NO_VIOLATION'),
+          zod.literal('STORY_DELETED'),
+          zod.literal(null),
+        ])
+        .nullable(),
+      resolvedAt: zod.iso.datetime({ offset: true }).nullable(),
+    }),
+  ),
+  truncated: zod.boolean(),
+  openReportCount: zod.number(),
+  latestOpenReportedAt: zod.iso.datetime({ offset: true }).nullable(),
+});
+
+export const ResolveStoryReportsParams = zod.object({
+  storyId: zod.uuid(),
+});
+
+export const resolveStoryReportsBodyTwoTakedownReasonDetailMax = 100;
+
+export const resolveStoryReportsBodyTwoTakedownReasonDetailRegExp = new RegExp(
+  '[\\s\\S]*[^\\u0009-\\u000D\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000][\\s\\S]*',
+);
+export const resolveStoryReportsBodyFourTakedownReasonDetailMax = 100;
+
+export const resolveStoryReportsBodyFourTakedownReasonDetailRegExp = new RegExp(
+  '[\\s\\S]*[^\\u0009-\\u000D\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000][\\s\\S]*',
+);
+export const resolveStoryReportsBodyFourReasonMax = 500;
+
+export const resolveStoryReportsBodyFourReasonRegExp = new RegExp(
+  '[\\s\\S]*[^\\u0009-\\u000D\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000][\\s\\S]*',
+);
+
+export const ResolveStoryReportsBody = zod
+  .union([
+    zod.object({
+      resolution: zod.enum(['TAKEN_DOWN']),
+      takedownReasonCode: zod.enum([
+        'SEXUAL_CONTENT',
+        'COPYRIGHT_INFRINGEMENT',
+        'HATE_SPEECH',
+      ]),
+      takedownReasonDetail: zod.null().optional(),
+    }),
+    zod.object({
+      resolution: zod.enum(['TAKEN_DOWN']),
+      takedownReasonCode: zod.enum(['ETC']),
+      takedownReasonDetail: zod
+        .string()
+        .min(1)
+        .max(resolveStoryReportsBodyTwoTakedownReasonDetailMax)
+        .regex(resolveStoryReportsBodyTwoTakedownReasonDetailRegExp),
+    }),
+    zod.object({
+      resolution: zod.enum(['NO_VIOLATION', 'STORY_DELETED']),
+      takedownReasonCode: zod.null().optional(),
+      takedownReasonDetail: zod.null().optional(),
+    }),
+  ])
+  .and(
+    zod.object({
+      resolution: zod.enum(['TAKEN_DOWN', 'NO_VIOLATION', 'STORY_DELETED']),
+      reportedUntil: zod.iso
+        .datetime({ offset: true })
+        .describe('관리자가 본 가장 최근 신고의 접수 시각'),
+      takedownReasonCode: zod
+        .union([
+          zod.literal('SEXUAL_CONTENT'),
+          zod.literal('COPYRIGHT_INFRINGEMENT'),
+          zod.literal('HATE_SPEECH'),
+          zod.literal('ETC'),
+          zod.literal(null),
+        ])
+        .nullish(),
+      takedownReasonDetail: zod
+        .string()
+        .min(1)
+        .max(resolveStoryReportsBodyFourTakedownReasonDetailMax)
+        .regex(resolveStoryReportsBodyFourTakedownReasonDetailRegExp)
+        .nullish(),
+      reason: zod
+        .string()
+        .min(1)
+        .max(resolveStoryReportsBodyFourReasonMax)
+        .regex(resolveStoryReportsBodyFourReasonRegExp),
+    }),
+  );
+
+export const ResolveStoryReportsResponse = zod.object({
+  storyId: zod.uuid(),
+  resolution: zod.enum(['TAKEN_DOWN', 'NO_VIOLATION', 'STORY_DELETED']),
+  resolvedCount: zod.number(),
+  resolvedAt: zod.iso.datetime({ offset: true }),
+  takenDown: zod.boolean(),
+  remainingOpenCount: zod.number(),
+});
