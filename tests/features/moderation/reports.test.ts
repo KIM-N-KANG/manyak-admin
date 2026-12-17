@@ -4,6 +4,7 @@ import {
   availableResolutions,
   elapsed,
   emptyResolveForm,
+  reasonCount,
   type ReportStory,
   reportStoryState,
   resolveBody,
@@ -74,7 +75,9 @@ const story = (overrides: Partial<ReportStory> = {}): ReportStory => ({
 });
 
 it('목록은 스토리 단위로 오래 기다린 순이고 신고 설명을 싣지 않는다', async () => {
-  const response = await call('/moderation/reports');
+  const response = await call(
+    '/moderation/reports?page=1&size=20&sort=oldestReportedAt&order=asc',
+  );
   const page = await response.json();
 
   expect(response.status).toBe(200);
@@ -235,16 +238,31 @@ it('공개 중단 API로 내려도 그 스토리의 미처리 신고를 공개 �
   ).toBe(true);
 });
 
-it('고정 데이터 BFF도 생성 스키마로 잘못된 처리 본문을 400으로 거절한다', async () => {
+it('고정 데이터 BFF는 생성 스키마와 서버와 같은 교차 조건으로 잘못된 처리 본문을 400으로 거절한다', async () => {
   const until = microTime(Date.now());
 
   for (const body of [
     {
       resolution: 'NO_VIOLATION',
       reportedUntil: until,
+      reason: '확인',
       takedownReasonCode: 'ETC',
     },
-    { resolution: 'TAKEN_DOWN', reportedUntil: until },
+    { resolution: 'TAKEN_DOWN', reportedUntil: until, reason: '확인' },
+    {
+      resolution: 'TAKEN_DOWN',
+      reportedUntil: until,
+      reason: '확인',
+      takedownReasonCode: 'ETC',
+      takedownReasonDetail: ' ',
+    },
+    {
+      resolution: 'TAKEN_DOWN',
+      reportedUntil: until,
+      reason: '확인',
+      takedownReasonCode: 'HATE_SPEECH',
+      takedownReasonDetail: '사유',
+    },
     { resolution: 'NO_VIOLATION', reportedUntil: until, reason: ' ' },
   ])
     expect((await resolve(stories[1].storyId, body)).status).toBe(400);
@@ -331,8 +349,33 @@ it('입력 검증은 결과, 공개 중단 사유, 기타 사유, 메모 순서�
   expect(
     resolveFormProblem({
       ...emptyResolveForm,
+      resolution: 'TAKEN_DOWN',
+      takedownReason: 'ETC',
+      takedownDetail: 'x'.repeat(101),
+      memo: '확인',
+    }),
+  ).toBe('takedownDetail');
+  expect(
+    resolveFormProblem({
+      ...emptyResolveForm,
+      resolution: 'TAKEN_DOWN',
+      takedownReason: 'ETC',
+      takedownDetail: 'x'.repeat(100),
+      memo: '확인',
+    }),
+  ).toBeNull();
+  expect(
+    resolveFormProblem({
+      ...emptyResolveForm,
       resolution: 'NO_VIOLATION',
       memo: '   ',
+    }),
+  ).toBe('memo');
+  expect(
+    resolveFormProblem({
+      ...emptyResolveForm,
+      resolution: 'NO_VIOLATION',
+      memo: 'x'.repeat(501),
     }),
   ).toBe('memo');
   expect(
@@ -399,4 +442,10 @@ it('처리 결과와 실패 문구를 정한다', () => {
   expect(resolveErrorMessage(500, null)).toBe(
     '신고를 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.',
   );
+});
+
+it('사유별 신고 수 맵에 빠진 사유는 0으로 본다', () => {
+  expect(reasonCount({ SPAM: 2 }, 'SPAM')).toBe(2);
+  expect(reasonCount({ SPAM: 2 }, 'INAPPROPRIATE')).toBe(0);
+  expect(reasonCount({}, 'ETC')).toBe(0);
 });

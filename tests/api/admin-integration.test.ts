@@ -84,7 +84,6 @@ const cases: [string, string, string, unknown?][] = [
     `/moderation/stories/${id}/takedown`,
     { reasonCode: 'ETC', reasonDetail: '실존 인물 비방' },
   ],
-  ['GET', '/moderation/reports', '/moderation/reports'],
   [
     'GET',
     '/moderation/reports?page=2&size=20&sort=oldestReportedAt&order=asc',
@@ -1402,28 +1401,11 @@ it.each([
   { ...resolveBase, reportedUntil: '어제' },
   { ...resolveBase, reason: '   ' },
   { ...resolveBase, reason: 'x'.repeat(501) },
-  { ...resolveBase, takedownReasonCode: 'SEXUAL_CONTENT' },
-  { ...resolveBase, takedownReasonDetail: '사유' },
-  { ...resolveBase, resolution: 'STORY_DELETED', takedownReasonCode: 'ETC' },
-  { ...resolveBase, resolution: 'TAKEN_DOWN' },
-  { ...resolveBase, resolution: 'TAKEN_DOWN', takedownReasonCode: 'ETC' },
-  {
-    ...resolveBase,
-    resolution: 'TAKEN_DOWN',
-    takedownReasonCode: 'ETC',
-    takedownReasonDetail: ' ',
-  },
   {
     ...resolveBase,
     resolution: 'TAKEN_DOWN',
     takedownReasonCode: 'ETC',
     takedownReasonDetail: 'x'.repeat(101),
-  },
-  {
-    ...resolveBase,
-    resolution: 'TAKEN_DOWN',
-    takedownReasonCode: 'HATE_SPEECH',
-    takedownReasonDetail: '사유',
   },
 ])('신고 처리의 잘못된 본문 %j는 업스트림 호출 전에 거부한다', async (body) => {
   const fetchMock = vi.fn();
@@ -1434,6 +1416,39 @@ it.each([
       .status,
   ).toBe(400);
   expect(fetchMock).not.toHaveBeenCalled();
+});
+
+// 서버 OpenAPI(#648)는 필수 필드를 nullable로 표기하고 결과와 사유 분류의 교차 조건, 상세 사유 공백 거부를 싣지 않는다. 서버 서비스가 400으로 판정한다.
+it.each([
+  { ...resolveBase, resolution: null },
+  { ...resolveBase, reportedUntil: null },
+  { ...resolveBase, reason: null },
+  { ...resolveBase, takedownReasonCode: 'SEXUAL_CONTENT' },
+  { ...resolveBase, resolution: 'TAKEN_DOWN' },
+  {
+    ...resolveBase,
+    resolution: 'TAKEN_DOWN',
+    takedownReasonCode: 'ETC',
+    takedownReasonDetail: ' ',
+  },
+])('신고 처리의 교차 조건 %j는 서버 400을 그대로 전달한다', async (body) => {
+  const fetchMock = vi.fn(
+    async () =>
+      new Response(
+        JSON.stringify({
+          status: 400,
+          message: '신고 처리 요청이 올바르지 않습니다.',
+        }),
+        { status: 400, headers: { 'Content-Type': 'application/json' } },
+      ),
+  );
+
+  vi.stubGlobal('fetch', fetchMock);
+  expect(
+    (await invoke('POST', `/moderation/stories/${id}/reports/resolve`, body))
+      .status,
+  ).toBe(400);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
 it.each([

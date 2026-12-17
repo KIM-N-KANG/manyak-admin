@@ -163,6 +163,16 @@ export function storyReportsFixture(
     takedownReasonCode?: string;
     takedownReasonDetail?: string;
   };
+  const code = input.takedownReasonCode ?? null;
+  const detail = input.takedownReasonDetail ?? null;
+
+  // 서버 OpenAPI에 없는 교차 조건을 서버 서비스(StoryReportResolutionService.validate)와 같이 400으로 거절한다.
+  if (
+    (input.resolution === 'TAKEN_DOWN') !== (code !== null) ||
+    (code === 'ETC' ? !detail?.trim() || detail.length > 100 : detail !== null)
+  )
+    return bffError(request, 400, '신고 처리 요청이 올바르지 않습니다.');
+
   let takenDown = false;
 
   if (input.resolution === 'TAKEN_DOWN') {
@@ -176,8 +186,8 @@ export function storyReportsFixture(
     if (!story.takenDownAt) {
       story.visibility = 'PRIVATE';
       story.takenDownAt = new Date().toISOString();
-      story.takedownReason = input.takedownReasonCode ?? null;
-      story.takedownReasonDetail = input.takedownReasonDetail ?? null;
+      story.takedownReason = code;
+      story.takedownReasonDetail = detail;
       takenDown = true;
     }
   }

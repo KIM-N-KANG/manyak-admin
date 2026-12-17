@@ -1,23 +1,26 @@
 import { z } from 'zod';
 
 import {
-  type StoryReportDetailResponse,
-  StoryReportsResponse,
+  type OpenReportsResponse,
+  type StoryReportsResponse,
 } from '@/api/generated/zod/admin';
 import { type TakedownReason } from '@/features/stories/takedown';
 
-/** 목록과 상세가 함께 쓰는 신고 대상 스토리 스키마다. */
-export const reportStorySchema =
-  StoryReportsResponse.shape.items.element.shape.story;
-export type ReportStory = z.infer<typeof reportStorySchema>;
-export type StoryReportSummary = z.infer<
-  typeof StoryReportsResponse
->['items'][number];
-export type StoryReportsPage = z.infer<typeof StoryReportsResponse>;
-export type StoryReportDetail = Omit<
-  z.infer<typeof StoryReportDetailResponse>,
-  'story'
-> & { story: ReportStory };
+/**
+ * 서버 OpenAPI는 응답 필드를 모두 선택으로 표기한다. 계약(MODERATION 4-2-16~17)은 모든 필드를 싣는다고 정하므로
+ * 화면은 undefined를 빼고 null만 남긴 형태로 읽는다.
+ */
+type Delivered<T> = T extends (infer Item)[]
+  ? Delivered<Item>[]
+  : T extends object
+    ? { [Key in keyof T]-?: Delivered<Exclude<T[Key], undefined>> }
+    : T;
+
+export type StoryReportsPage = Delivered<z.infer<typeof OpenReportsResponse>>;
+export type StoryReportSummary = StoryReportsPage['items'][number];
+export type StoryReportDetail = Delivered<z.infer<typeof StoryReportsResponse>>;
+/** 목록과 상세가 함께 쓰는 신고 대상 스토리 형태다. */
+export type ReportStory = StoryReportDetail['story'];
 export type StoryReport = StoryReportDetail['reports'][number];
 
 export const reportReasons = {
@@ -40,6 +43,19 @@ export type Resolution = keyof typeof resolutions;
  */
 export function reportReasonLabel(code: string) {
   return (reportReasons as Record<string, string>)[code] ?? code;
+}
+
+/**
+ * 사유별 미처리 신고 수를 읽는다. 서버 OpenAPI는 사유 코드를 키로 한 맵이라 빠진 키는 0으로 본다.
+ * @param counts 목록 응답의 reasonCounts
+ * @param code 신고 사유 코드
+ * @returns 해당 사유의 미처리 신고 수
+ */
+export function reasonCount(
+  counts: Record<string, number>,
+  code: keyof typeof reportReasons,
+) {
+  return counts[code] ?? 0;
 }
 
 /**
@@ -120,7 +136,9 @@ export const emptyResolveForm: ResolveForm = {
   memo: '',
 };
 
+// 서버 OpenAPI의 처리 요청은 교차 조건과 상세 사유의 공백 거부를 싣지 않는다. 화면이 계약(MODERATION 4-2-18)대로 먼저 막는다.
 const memoSchema = z.string().trim().min(1).max(500);
+const takedownDetailSchema = z.string().trim().min(1).max(100);
 
 /**
  * 처리 대화상자 입력에서 처음 막히는 항목을 찾는다.
@@ -133,7 +151,10 @@ export function resolveFormProblem(form: ResolveForm) {
   if (form.resolution === 'TAKEN_DOWN') {
     if (!form.takedownReason) return 'takedownReason';
 
-    if (form.takedownReason === 'ETC' && !form.takedownDetail.trim())
+    if (
+      form.takedownReason === 'ETC' &&
+      !takedownDetailSchema.safeParse(form.takedownDetail).success
+    )
       return 'takedownDetail';
   }
 

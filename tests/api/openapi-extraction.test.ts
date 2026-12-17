@@ -242,6 +242,7 @@ it('메타데이터 없는 실제 OpenAPI를 임시 폴더에서 추출하고 �
       'transform-admin-openapi.mjs',
       'overlay-home-sections-openapi.mjs',
       'overlay-story-reports-openapi.mjs',
+      'story-reports-openapi-pr648.json',
       'refine-home-section-zod.mjs',
     ])
       copyFileSync(resolve('scripts', name), join(directory, 'scripts', name));

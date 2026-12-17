@@ -23,6 +23,7 @@ import { cn } from '@/lib/utils';
 import { useReportResolve } from './report-resolve-dialog';
 import {
   elapsed,
+  reasonCount,
   reportReasonLabel,
   reportReasons,
   reportStoryState,
@@ -138,7 +139,7 @@ export function ReportsScreen() {
                     {Object.keys(reportReasons)
                       .map(
                         (code) =>
-                          `${reportReasonLabel(code)} ${row.reasonCounts[code as keyof typeof row.reasonCounts]}`,
+                          `${reportReasonLabel(code)} ${reasonCount(row.reasonCounts, code as keyof typeof reportReasons)}`,
                       )
                       .join(', ')}
                   </td>
