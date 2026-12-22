@@ -9,6 +9,7 @@ export function useManagementList<T>(
   endpoint: string,
   defaultSort = 'createdAt',
   queryDefaults: Record<string, string> = {},
+  parse?: (value: unknown) => Page<T>,
 ) {
   const params = useSearchParams();
   const router = useRouter();
@@ -18,7 +19,7 @@ export function useManagementList<T>(
   for (const [key, value] of Object.entries(queryDefaults))
     if (!apiParams.has(key)) apiParams.set(key, value);
 
-  const query = useApi<Page<T>>(`${endpoint}?${apiParams}`);
+  const query = useApi<Page<T>>(`${endpoint}?${apiParams}`, true, { parse });
   const sort = params.get('sort') ?? defaultSort;
   const order = params.get('order') ?? 'desc';
 

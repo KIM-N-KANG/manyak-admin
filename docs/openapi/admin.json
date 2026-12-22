@@ -6,14 +6,15 @@
     "version": "v1"
   },
   "x-source": {
-    "input": "https://dev-api.manyak.app/v3/api-docs",
-    "receivedAt": "2026-11-20T09:24:57.947Z",
-    "revision": "cfa3527"
+    "input": "manyak-v0.18.0.json",
+    "receivedAt": "2026-12-22T19:13:45.350Z",
+    "revision": "88892f88818698695b0fa4e7bf2e9d6893973fd0",
+    "description": "v0.18.0 isolated bootJar /v3/api-docs SHA-256 5cd511de774fbfe4ef2139f21c407685be4c1b045b4aab6409803ed4926438c6"
   },
   "paths": {
     "/api/v1/admin/push/templates/{templateKey}": {
       "get": {
-        "tags": ["admin-push-controller"],
+        "tags": ["Admin Push"],
         "operationId": "template",
         "parameters": [
           {
@@ -39,7 +40,7 @@
         }
       },
       "put": {
-        "tags": ["admin-push-controller"],
+        "tags": ["Admin Push"],
         "operationId": "upsert",
         "parameters": [
           {
@@ -75,7 +76,7 @@
         }
       },
       "delete": {
-        "tags": ["admin-push-controller"],
+        "tags": ["Admin Push"],
         "operationId": "reset",
         "parameters": [
           {
@@ -113,7 +114,7 @@
     },
     "/api/v1/admin/credits/policies/{policyKey}": {
       "put": {
-        "tags": ["admin-credit-controller"],
+        "tags": ["Admin Credits"],
         "operationId": "upsert_1",
         "parameters": [
           {
@@ -149,7 +150,7 @@
         }
       },
       "delete": {
-        "tags": ["admin-credit-controller"],
+        "tags": ["Admin Credits"],
         "operationId": "delete_2",
         "parameters": [
           {
@@ -187,7 +188,7 @@
     },
     "/api/v1/admin/chat-models/{code}/promotion": {
       "put": {
-        "tags": ["admin-chat-model-controller"],
+        "tags": ["Admin Chat Models"],
         "operationId": "upsert_2",
         "parameters": [
           {
@@ -223,7 +224,7 @@
         }
       },
       "delete": {
-        "tags": ["admin-chat-model-controller"],
+        "tags": ["Admin Chat Models"],
         "operationId": "delete_3",
         "parameters": [
           {
@@ -261,7 +262,7 @@
     },
     "/api/v1/admin/push/campaigns": {
       "get": {
-        "tags": ["admin-push-controller"],
+        "tags": ["Admin Push"],
         "operationId": "list_1",
         "parameters": [
           {
@@ -287,7 +288,7 @@
         }
       },
       "post": {
-        "tags": ["admin-push-controller"],
+        "tags": ["Admin Push"],
         "operationId": "create_2",
         "requestBody": {
           "content": {
@@ -315,7 +316,7 @@
     },
     "/api/v1/admin/push/campaigns/{campaignId}/retry": {
       "post": {
-        "tags": ["admin-push-controller"],
+        "tags": ["Admin Push"],
         "operationId": "retry",
         "parameters": [
           {
@@ -354,7 +355,7 @@
     },
     "/api/v1/admin/push/campaigns/{campaignId}/cancel": {
       "post": {
-        "tags": ["admin-push-controller"],
+        "tags": ["Admin Push"],
         "operationId": "cancel",
         "parameters": [
           {
@@ -393,7 +394,7 @@
     },
     "/api/v1/admin/originals": {
       "get": {
-        "tags": ["admin-original-controller"],
+        "tags": ["Admin Originals"],
         "operationId": "list_2",
         "parameters": [
           {
@@ -423,7 +424,7 @@
         }
       },
       "post": {
-        "tags": ["admin-original-controller"],
+        "tags": ["Admin Originals"],
         "operationId": "create_3",
         "requestBody": {
           "content": {
@@ -441,7 +442,7 @@
     },
     "/api/v1/admin/originals/{storyId}/images/presign": {
       "post": {
-        "tags": ["admin-original-controller"],
+        "tags": ["Admin Originals"],
         "operationId": "presign_1",
         "parameters": [
           {
@@ -480,7 +481,7 @@
     },
     "/api/v1/admin/originals/images/presign": {
       "post": {
-        "tags": ["admin-original-controller"],
+        "tags": ["Admin Originals"],
         "operationId": "presignDraft",
         "requestBody": {
           "content": {
@@ -508,7 +509,7 @@
     },
     "/api/v1/admin/notices": {
       "get": {
-        "tags": ["admin-notice-controller"],
+        "tags": ["Admin Notices"],
         "operationId": "list_3",
         "parameters": [
           {
@@ -539,7 +540,7 @@
         ]
       },
       "post": {
-        "tags": ["admin-notice-controller"],
+        "tags": ["Admin Notices"],
         "operationId": "create_4",
         "requestBody": {
           "content": {
@@ -572,7 +573,7 @@
     },
     "/api/v1/admin/notices/{noticeId}/unpublish": {
       "post": {
-        "tags": ["admin-notice-controller"],
+        "tags": ["Admin Notices"],
         "operationId": "unpublish",
         "parameters": [
           {
@@ -616,7 +617,7 @@
     },
     "/api/v1/admin/notices/{noticeId}/publish": {
       "post": {
-        "tags": ["admin-notice-controller"],
+        "tags": ["Admin Notices"],
         "operationId": "publish",
         "parameters": [
           {
@@ -660,7 +661,7 @@
     },
     "/api/v1/admin/moderation/stories/{storyId}/takedown": {
       "post": {
-        "tags": ["admin-moderation-controller"],
+        "tags": ["Admin Moderation"],
         "operationId": "takedown",
         "parameters": [
           {
@@ -702,9 +703,53 @@
         ]
       }
     },
+    "/api/v1/admin/moderation/stories/{storyId}/reports/resolve": {
+      "post": {
+        "tags": ["Admin Moderation"],
+        "operationId": "resolveReports",
+        "parameters": [
+          {
+            "name": "storyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoryReportResolveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryReportResolveResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/moderation/holds/{submissionId}/release": {
       "post": {
-        "tags": ["admin-moderation-controller"],
+        "tags": ["Admin Moderation"],
         "operationId": "release",
         "parameters": [
           {
@@ -748,7 +793,7 @@
     },
     "/api/v1/admin/members/{memberId}/suspension": {
       "post": {
-        "tags": ["admin-suspension-controller"],
+        "tags": ["Admin Members"],
         "operationId": "suspend",
         "parameters": [
           {
@@ -785,7 +830,7 @@
         }
       },
       "delete": {
-        "tags": ["admin-suspension-controller"],
+        "tags": ["Admin Members"],
         "operationId": "unsuspend",
         "parameters": [
           {
@@ -824,7 +869,7 @@
     },
     "/api/v1/admin/home-sections": {
       "get": {
-        "tags": ["admin-home-section-controller"],
+        "tags": ["Admin Home Sections"],
         "operationId": "list_4",
         "responses": {
           "200": {
@@ -840,7 +885,7 @@
         }
       },
       "post": {
-        "tags": ["admin-home-section-controller"],
+        "tags": ["Admin Home Sections"],
         "operationId": "create_5",
         "requestBody": {
           "content": {
@@ -868,7 +913,7 @@
     },
     "/api/v1/admin/credits/adjustments": {
       "post": {
-        "tags": ["admin-credit-controller"],
+        "tags": ["Admin Credits"],
         "operationId": "adjust",
         "requestBody": {
           "content": {
@@ -896,7 +941,7 @@
     },
     "/api/v1/admin/auth/login/google": {
       "post": {
-        "tags": ["admin-auth-controller"],
+        "tags": ["Admin Auth"],
         "operationId": "login",
         "requestBody": {
           "content": {
@@ -924,7 +969,7 @@
     },
     "/api/v1/admin/originals/{storyId}": {
       "get": {
-        "tags": ["admin-original-controller"],
+        "tags": ["Admin Originals"],
         "operationId": "detail",
         "parameters": [
           {
@@ -945,7 +990,7 @@
         }
       },
       "patch": {
-        "tags": ["admin-original-controller"],
+        "tags": ["Admin Originals"],
         "operationId": "update_1",
         "parameters": [
           {
@@ -974,7 +1019,7 @@
     },
     "/api/v1/admin/notices/{noticeId}": {
       "get": {
-        "tags": ["admin-notice-controller"],
+        "tags": ["Admin Notices"],
         "operationId": "detail_1",
         "parameters": [
           {
@@ -1006,7 +1051,7 @@
         ]
       },
       "delete": {
-        "tags": ["admin-notice-controller"],
+        "tags": ["Admin Notices"],
         "operationId": "delete_5",
         "parameters": [
           {
@@ -1041,7 +1086,7 @@
         ]
       },
       "patch": {
-        "tags": ["admin-notice-controller"],
+        "tags": ["Admin Notices"],
         "operationId": "update_2",
         "parameters": [
           {
@@ -1085,7 +1130,7 @@
     },
     "/api/v1/admin/home-sections/{sectionId}": {
       "delete": {
-        "tags": ["admin-home-section-controller"],
+        "tags": ["Admin Home Sections"],
         "operationId": "delete_6",
         "parameters": [
           {
@@ -1115,7 +1160,7 @@
         }
       },
       "patch": {
-        "tags": ["admin-home-section-controller"],
+        "tags": ["Admin Home Sections"],
         "operationId": "update_3",
         "parameters": [
           {
@@ -1154,7 +1199,7 @@
     },
     "/api/v1/admin/users/signups": {
       "get": {
-        "tags": ["admin-metrics-controller"],
+        "tags": ["Admin User Metrics"],
         "operationId": "signups",
         "parameters": [
           {
@@ -1204,7 +1249,7 @@
     },
     "/api/v1/admin/users/sessions": {
       "get": {
-        "tags": ["admin-metrics-controller"],
+        "tags": ["Admin User Metrics"],
         "operationId": "sessions",
         "parameters": [
           {
@@ -1262,7 +1307,7 @@
     },
     "/api/v1/admin/users/session-lengths": {
       "get": {
-        "tags": ["admin-metrics-controller"],
+        "tags": ["Admin User Metrics"],
         "operationId": "sessionLengths",
         "parameters": [
           {
@@ -1320,7 +1365,7 @@
     },
     "/api/v1/admin/users/retention": {
       "get": {
-        "tags": ["admin-metrics-controller"],
+        "tags": ["Admin User Metrics"],
         "operationId": "retention",
         "parameters": [
           {
@@ -1378,7 +1423,7 @@
     },
     "/api/v1/admin/users/app-activation": {
       "get": {
-        "tags": ["admin-metrics-controller"],
+        "tags": ["Admin User Metrics"],
         "operationId": "appActivation",
         "parameters": [
           {
@@ -1427,7 +1472,7 @@
     },
     "/api/v1/admin/users/activity": {
       "get": {
-        "tags": ["admin-metrics-controller"],
+        "tags": ["Admin User Metrics"],
         "operationId": "activity",
         "parameters": [
           {
@@ -1476,7 +1521,7 @@
     },
     "/api/v1/admin/users/activity-hours": {
       "get": {
-        "tags": ["admin-activity-hours-controller"],
+        "tags": ["Admin User Metrics"],
         "operationId": "activityHours",
         "parameters": [
           {
@@ -1526,7 +1571,7 @@
     },
     "/api/v1/admin/stories": {
       "get": {
-        "tags": ["admin-read-controller"],
+        "tags": ["Admin Stories"],
         "operationId": "stories",
         "parameters": [
           {
@@ -1554,7 +1599,7 @@
     },
     "/api/v1/admin/stories/{storyId}": {
       "get": {
-        "tags": ["admin-read-controller"],
+        "tags": ["Admin Stories"],
         "operationId": "story",
         "parameters": [
           {
@@ -1583,7 +1628,7 @@
     },
     "/api/v1/admin/stories/{storyId}/settings": {
       "get": {
-        "tags": ["admin-read-controller"],
+        "tags": ["Admin Stories"],
         "summary": "스토리 설정",
         "description": "삭제된 스토리를 포함한 모든 스토리의 현재 저장값 원문과 이미지 전부를 검수 상태, 삭제 시각과 함께 돌려줍니다. 승인 전 제출본은 반영하지 않으며 접속 기록은 남기지 않습니다.",
         "operationId": "storySettings",
@@ -1619,7 +1664,7 @@
     },
     "/api/v1/admin/stories/consumption": {
       "get": {
-        "tags": ["admin-story-consumption-controller"],
+        "tags": ["Admin Stories"],
         "operationId": "consumption",
         "parameters": [
           {
@@ -1647,7 +1692,7 @@
     },
     "/api/v1/admin/quality/client": {
       "get": {
-        "tags": ["admin-metrics-controller"],
+        "tags": ["Admin Quality"],
         "operationId": "quality",
         "parameters": [
           {
@@ -1713,7 +1758,7 @@
     },
     "/api/v1/admin/quality/chat-options": {
       "get": {
-        "tags": ["admin-metrics-controller"],
+        "tags": ["Admin Quality"],
         "operationId": "options",
         "parameters": [
           {
@@ -1772,7 +1817,7 @@
     },
     "/api/v1/admin/quality/ai-cost": {
       "get": {
-        "tags": ["admin-metrics-controller"],
+        "tags": ["Admin Quality"],
         "operationId": "aiCost",
         "parameters": [
           {
@@ -1822,7 +1867,7 @@
     },
     "/api/v1/admin/push/delivery-stats": {
       "get": {
-        "tags": ["admin-push-delivery-controller"],
+        "tags": ["Admin Push"],
         "operationId": "stats",
         "parameters": [
           {
@@ -1886,7 +1931,7 @@
     },
     "/api/v1/admin/push/campaigns/{campaignId}": {
       "get": {
-        "tags": ["admin-push-controller"],
+        "tags": ["Admin Push"],
         "operationId": "detail_3",
         "parameters": [
           {
@@ -1915,7 +1960,7 @@
     },
     "/api/v1/admin/push/campaigns/target-count": {
       "get": {
-        "tags": ["admin-push-controller"],
+        "tags": ["Admin Push"],
         "operationId": "targetCount",
         "parameters": [
           {
@@ -1944,7 +1989,7 @@
     },
     "/api/v1/admin/payments/orders": {
       "get": {
-        "tags": ["admin-read-controller"],
+        "tags": ["Admin Payments"],
         "operationId": "payments",
         "parameters": [
           {
@@ -1972,7 +2017,7 @@
     },
     "/api/v1/admin/payments/orders/{orderId}": {
       "get": {
-        "tags": ["admin-read-controller"],
+        "tags": ["Admin Payments"],
         "operationId": "payment",
         "parameters": [
           {
@@ -2001,7 +2046,7 @@
     },
     "/api/v1/admin/payments/metrics": {
       "get": {
-        "tags": ["admin-payment-metrics-controller"],
+        "tags": ["Admin Payments"],
         "operationId": "metrics",
         "parameters": [
           {
@@ -2029,7 +2074,7 @@
     },
     "/api/v1/admin/moderation/submissions": {
       "get": {
-        "tags": ["admin-moderation-controller"],
+        "tags": ["Admin Moderation"],
         "operationId": "submissions",
         "parameters": [
           {
@@ -2161,7 +2206,7 @@
     },
     "/api/v1/admin/moderation/submissions/{submissionId}": {
       "get": {
-        "tags": ["admin-moderation-controller"],
+        "tags": ["Admin Moderation"],
         "operationId": "submission",
         "parameters": [
           {
@@ -2192,9 +2237,107 @@
         ]
       }
     },
+    "/api/v1/admin/moderation/stories/{storyId}/reports": {
+      "get": {
+        "tags": ["Admin Moderation"],
+        "operationId": "storyReports",
+        "parameters": [
+          {
+            "name": "storyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminStoryReports"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/moderation/reports": {
+      "get": {
+        "tags": ["Admin Moderation"],
+        "operationId": "openReports",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "oldestReportedAt"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "asc|desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReportPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/admin/moderation/metrics": {
       "get": {
-        "tags": ["admin-moderation-metrics-controller"],
+        "tags": ["Admin Moderation"],
         "operationId": "metrics_1",
         "parameters": [
           {
@@ -2222,7 +2365,7 @@
     },
     "/api/v1/admin/moderation/holds": {
       "get": {
-        "tags": ["admin-moderation-controller"],
+        "tags": ["Admin Moderation"],
         "operationId": "holds",
         "parameters": [
           {
@@ -2255,7 +2398,7 @@
     },
     "/api/v1/admin/members": {
       "get": {
-        "tags": ["admin-read-controller"],
+        "tags": ["Admin Members"],
         "operationId": "members",
         "parameters": [
           {
@@ -2283,7 +2426,7 @@
     },
     "/api/v1/admin/members/{memberId}": {
       "get": {
-        "tags": ["admin-read-controller"],
+        "tags": ["Admin Members"],
         "operationId": "member",
         "parameters": [
           {
@@ -2312,7 +2455,7 @@
     },
     "/api/v1/admin/members/{memberId}/transactions": {
       "get": {
-        "tags": ["admin-read-controller"],
+        "tags": ["Admin Members"],
         "operationId": "transactions",
         "parameters": [
           {
@@ -2349,7 +2492,7 @@
     },
     "/api/v1/admin/members/{memberId}/attendance": {
       "get": {
-        "tags": ["admin-read-controller"],
+        "tags": ["Admin Members"],
         "operationId": "attendance",
         "parameters": [
           {
@@ -2386,7 +2529,7 @@
     },
     "/api/v1/admin/infra/metrics": {
       "get": {
-        "tags": ["infra-metrics-controller"],
+        "tags": ["Admin Infra"],
         "operationId": "metrics_2",
         "parameters": [
           {
@@ -2427,7 +2570,7 @@
     },
     "/api/v1/admin/infra/db-tables": {
       "get": {
-        "tags": ["infra-metrics-controller"],
+        "tags": ["Admin Infra"],
         "operationId": "tables",
         "parameters": [
           {
@@ -2463,7 +2606,7 @@
     },
     "/api/v1/admin/dashboard/summary": {
       "get": {
-        "tags": ["admin-read-controller"],
+        "tags": ["Admin Dashboard"],
         "operationId": "summary",
         "responses": {
           "200": {
@@ -2481,7 +2624,7 @@
     },
     "/api/v1/admin/dashboard/play-installs": {
       "get": {
-        "tags": ["admin-play-installs-controller"],
+        "tags": ["Admin Dashboard"],
         "summary": "Play 설치 지표",
         "description": "Play 기준 날짜를 그대로 반환합니다. 보고서는 며칠 늦게 갱신되며 결과는 1시간 캐시합니다.",
         "operationId": "installs",
@@ -2506,7 +2649,7 @@
     },
     "/api/v1/admin/dashboard/charts": {
       "get": {
-        "tags": ["admin-read-controller"],
+        "tags": ["Admin Dashboard"],
         "operationId": "charts",
         "parameters": [
           {
@@ -2534,7 +2677,7 @@
     },
     "/api/v1/admin/dashboard/analytics": {
       "get": {
-        "tags": ["admin-analytics-controller"],
+        "tags": ["Admin Dashboard"],
         "operationId": "analytics",
         "parameters": [
           {
@@ -2562,7 +2705,7 @@
     },
     "/api/v1/admin/credits/transactions": {
       "get": {
-        "tags": ["admin-read-controller"],
+        "tags": ["Admin Credits"],
         "summary": "전체 이프 거래 내역",
         "description": "팀 계정 제외를 적용하지 않아 대시보드의 지급·소진 합계와 다를 수 있습니다. 접속 기록은 남기지 않습니다.",
         "operationId": "creditTransactions",
@@ -2660,7 +2803,7 @@
     },
     "/api/v1/admin/credits/policies": {
       "get": {
-        "tags": ["admin-credit-controller"],
+        "tags": ["Admin Credits"],
         "operationId": "policies",
         "responses": {
           "200": {
@@ -2678,7 +2821,7 @@
     },
     "/api/v1/admin/credits/metrics": {
       "get": {
-        "tags": ["admin-credit-metrics-controller"],
+        "tags": ["Admin Credits"],
         "operationId": "metrics_3",
         "parameters": [
           {
@@ -2706,7 +2849,7 @@
     },
     "/api/v1/admin/conversion/turn-reach": {
       "get": {
-        "tags": ["admin-metrics-controller"],
+        "tags": ["Admin Conversion"],
         "operationId": "reach",
         "parameters": [
           {
@@ -2765,7 +2908,7 @@
     },
     "/api/v1/admin/conversion/funnels/{funnel}": {
       "get": {
-        "tags": ["admin-metrics-controller"],
+        "tags": ["Admin Conversion"],
         "operationId": "funnel",
         "parameters": [
           {
@@ -2839,7 +2982,7 @@
     },
     "/api/v1/admin/chats": {
       "get": {
-        "tags": ["admin-read-controller"],
+        "tags": ["Admin Chats"],
         "operationId": "chats",
         "parameters": [
           {
@@ -2867,7 +3010,7 @@
     },
     "/api/v1/admin/chats/{chatId}": {
       "get": {
-        "tags": ["admin-read-controller"],
+        "tags": ["Admin Chats"],
         "operationId": "chat",
         "parameters": [
           {
@@ -2896,7 +3039,7 @@
     },
     "/api/v1/admin/chats/engagement": {
       "get": {
-        "tags": ["admin-chat-engagement-controller"],
+        "tags": ["Admin Chats"],
         "operationId": "engagement",
         "parameters": [
           {
@@ -2924,7 +3067,7 @@
     },
     "/api/v1/admin/chat-models": {
       "get": {
-        "tags": ["admin-chat-model-controller"],
+        "tags": ["Admin Chat Models"],
         "operationId": "list_9",
         "responses": {
           "200": {
@@ -2942,7 +3085,7 @@
     },
     "/api/v1/admin/campaigns": {
       "get": {
-        "tags": ["campaign-analytics-controller"],
+        "tags": ["Admin Campaigns"],
         "operationId": "catalog",
         "responses": {
           "200": {
@@ -2971,7 +3114,7 @@
     },
     "/api/v1/admin/campaigns/sources": {
       "get": {
-        "tags": ["campaign-analytics-controller"],
+        "tags": ["Admin Campaigns"],
         "operationId": "sources",
         "parameters": [
           {
@@ -3020,7 +3163,7 @@
     },
     "/api/v1/admin/campaigns/reach": {
       "get": {
-        "tags": ["campaign-analytics-controller"],
+        "tags": ["Admin Campaigns"],
         "operationId": "reach_1",
         "parameters": [
           {
@@ -3077,7 +3220,7 @@
     },
     "/api/v1/admin/campaigns/push-opens": {
       "get": {
-        "tags": ["campaign-analytics-controller"],
+        "tags": ["Admin Campaigns"],
         "operationId": "pushOpens",
         "parameters": [
           {
@@ -3126,7 +3269,7 @@
     },
     "/api/v1/admin/campaigns/push-opens/{campaignId}": {
       "get": {
-        "tags": ["campaign-analytics-controller"],
+        "tags": ["Admin Campaigns"],
         "operationId": "campaignPushOpens",
         "parameters": [
           {
@@ -3160,7 +3303,7 @@
     },
     "/api/v1/admin/campaigns/funnels/story-detail": {
       "get": {
-        "tags": ["campaign-analytics-controller"],
+        "tags": ["Admin Campaigns"],
         "operationId": "story_1",
         "parameters": [
           {
@@ -3226,7 +3369,7 @@
     },
     "/api/v1/admin/campaigns/funnels/creation": {
       "get": {
-        "tags": ["campaign-analytics-controller"],
+        "tags": ["Admin Campaigns"],
         "operationId": "creation",
         "parameters": [
           {
@@ -3283,7 +3426,7 @@
     },
     "/api/v1/admin/campaigns/funnels/activation": {
       "get": {
-        "tags": ["campaign-analytics-controller"],
+        "tags": ["Admin Campaigns"],
         "operationId": "activation",
         "parameters": [
           {
@@ -3340,7 +3483,7 @@
     },
     "/api/v1/admin/campaigns/creatives": {
       "get": {
-        "tags": ["campaign-analytics-controller"],
+        "tags": ["Admin Campaigns"],
         "operationId": "creatives",
         "parameters": [
           {
@@ -3397,7 +3540,7 @@
     },
     "/api/v1/admin/campaigns/app-transfer": {
       "get": {
-        "tags": ["campaign-analytics-controller"],
+        "tags": ["Admin Campaigns"],
         "operationId": "appTransfer",
         "parameters": [
           {
@@ -3446,7 +3589,7 @@
     },
     "/api/v1/admin/campaigns/analytics": {
       "get": {
-        "tags": ["campaign-analytics-controller"],
+        "tags": ["Admin Campaigns"],
         "operationId": "analytics_1",
         "parameters": [
           {
@@ -3503,7 +3646,7 @@
     },
     "/api/v1/admin/audit-logs": {
       "get": {
-        "tags": ["admin-read-controller"],
+        "tags": ["Admin Audit Logs"],
         "operationId": "auditLogs",
         "parameters": [
           {
@@ -3531,7 +3674,7 @@
     },
     "/api/v1/admin/originals/{storyId}/thumbnail": {
       "delete": {
-        "tags": ["admin-original-controller"],
+        "tags": ["Admin Originals"],
         "operationId": "deleteThumbnail_1",
         "parameters": [
           {
@@ -4352,6 +4495,71 @@
           "takenDownAt",
           "visibility"
         ]
+      },
+      "StoryReportResolveRequest": {
+        "type": "object",
+        "properties": {
+          "resolution": {
+            "type": ["string", "null"],
+            "enum": ["TAKEN_DOWN", "NO_VIOLATION", "STORY_DELETED"]
+          },
+          "reportedUntil": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "관리자가 본 가장 최근 신고의 접수 시각. 마이크로초 단위로 비교"
+          },
+          "takedownReasonCode": {
+            "type": ["string", "null"],
+            "description": "TAKEN_DOWN일 때 필수, 다른 결과에서는 생략 또는 null",
+            "enum": [
+              "SEXUAL_CONTENT",
+              "COPYRIGHT_INFRINGEMENT",
+              "HATE_SPEECH",
+              "ETC"
+            ]
+          },
+          "takedownReasonDetail": {
+            "type": ["string", "null"],
+            "description": "takedownReasonCode가 ETC일 때 필수, 다른 경우 생략 또는 null",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "reason": {
+            "type": ["string", "null"],
+            "maxLength": 500,
+            "minLength": 1,
+            "pattern": "(?sU).*\\S.*"
+          }
+        },
+        "required": ["reason", "reportedUntil", "resolution"]
+      },
+      "StoryReportResolveResponse": {
+        "type": "object",
+        "properties": {
+          "storyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resolution": {
+            "type": "string",
+            "enum": ["TAKEN_DOWN", "NO_VIOLATION", "STORY_DELETED"]
+          },
+          "resolvedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "takenDown": {
+            "type": "boolean"
+          },
+          "remainingOpenCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
       },
       "AdminOperationReason": {
         "type": "object",
@@ -7017,7 +7225,7 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["CREATE", "UPDATE"]
+            "enum": ["CREATE", "UPDATE", "PUBLISH"]
           },
           "status": {
             "type": "string",
@@ -7088,7 +7296,7 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["CREATE", "UPDATE"]
+            "enum": ["CREATE", "UPDATE", "PUBLISH"]
           },
           "status": {
             "type": "string",
@@ -7225,6 +7433,148 @@
           },
           "errorCode": {
             "type": ["string", "null"]
+          }
+        }
+      },
+      "AdminStoryReports": {
+        "type": "object",
+        "properties": {
+          "storyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "story": {
+            "$ref": "#/components/schemas/AdminReportedStory"
+          },
+          "openReportCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "latestOpenReportedAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "가장 최근 미처리 신고의 접수 시각. 신고 처리의 reportedUntil로 보낸다"
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminStoryReportItem"
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AdminReportedStory": {
+        "type": "object",
+        "properties": {
+          "storyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["DRAFT", "PUBLISHED"]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["PUBLIC", "PRIVATE"]
+          },
+          "takenDownAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "deletedAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          }
+        }
+      },
+      "AdminStoryReportItem": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": ["SPAM", "INAPPROPRIATE", "ETC"]
+          },
+          "detail": {
+            "type": ["string", "null"]
+          },
+          "reportedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolution": {
+            "type": ["string", "null"],
+            "enum": ["TAKEN_DOWN", "NO_VIOLATION", "STORY_DELETED"]
+          },
+          "resolvedAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          }
+        }
+      },
+      "AdminReportPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminReportSummary"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "AdminReportSummary": {
+        "type": "object",
+        "properties": {
+          "story": {
+            "$ref": "#/components/schemas/AdminReportedStory"
+          },
+          "openReportCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reasonCounts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "미처리 신고의 사유별 수. SPAM, INAPPROPRIATE, ETC 키를 항상 싣는다"
+          },
+          "oldestReportedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "latestReportedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "마이크로초까지. 신고 처리의 reportedUntil로 그대로 보낸다"
+          },
+          "elapsedSeconds": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -7394,15 +7744,16 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["CREATE", "UPDATE"]
+            "enum": ["CREATE", "UPDATE", "PUBLISH"]
           },
           "storyId": {
             "type": ["string", "null"],
             "format": "uuid"
           },
           "ownerId": {
-            "type": "string",
-            "format": "uuid"
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "소유 회원 공개 식별자. 게스트 소유 스토리와 탈퇴 정리 뒤의 공개 검수(PUBLISH)는 null"
           },
           "holdReason": {
             "type": "string"
@@ -9965,6 +10316,7 @@
               "ORIGINAL_UPDATED",
               "ORIGINAL_THUMBNAIL_DELETED",
               "STORY_TAKEN_DOWN",
+              "STORY_REPORTS_RESOLVED",
               "SUBMISSION_HOLD_RELEASED"
             ]
           },
@@ -10078,27 +10430,6 @@
       "JsonNode": {
         "type": "object",
         "properties": {
-          "empty": {
-            "type": "boolean"
-          },
-          "array": {
-            "type": "boolean"
-          },
-          "null": {
-            "type": "boolean"
-          },
-          "object": {
-            "type": "boolean"
-          },
-          "float": {
-            "type": "boolean"
-          },
-          "string": {
-            "type": "boolean"
-          },
-          "container": {
-            "type": "boolean"
-          },
           "nodeType": {
             "type": "string",
             "enum": [
@@ -10113,13 +10444,31 @@
               "STRING"
             ]
           },
+          "string": {
+            "type": "boolean"
+          },
+          "integralNumber": {
+            "type": "boolean"
+          },
+          "missingNode": {
+            "type": "boolean"
+          },
+          "valueNode": {
+            "type": "boolean"
+          },
+          "container": {
+            "type": "boolean"
+          },
+          "pojo": {
+            "type": "boolean"
+          },
+          "short": {
+            "type": "boolean"
+          },
           "int": {
             "type": "boolean"
           },
           "long": {
-            "type": "boolean"
-          },
-          "short": {
             "type": "boolean"
           },
           "double": {
@@ -10129,21 +10478,6 @@
             "type": "boolean"
           },
           "bigInteger": {
-            "type": "boolean"
-          },
-          "valueNode": {
-            "type": "boolean"
-          },
-          "missingNode": {
-            "type": "boolean"
-          },
-          "integralNumber": {
-            "type": "boolean"
-          },
-          "floatingPointNumber": {
-            "type": "boolean"
-          },
-          "pojo": {
             "type": "boolean"
           },
           "textual": {
@@ -10157,6 +10491,24 @@
             "type": "boolean"
           },
           "number": {
+            "type": "boolean"
+          },
+          "floatingPointNumber": {
+            "type": "boolean"
+          },
+          "empty": {
+            "type": "boolean"
+          },
+          "array": {
+            "type": "boolean"
+          },
+          "null": {
+            "type": "boolean"
+          },
+          "object": {
+            "type": "boolean"
+          },
+          "float": {
             "type": "boolean"
           },
           "embeddedValue": {

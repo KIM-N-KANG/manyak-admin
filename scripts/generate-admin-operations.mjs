@@ -1,10 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
-import { applyStoryReportsDraft } from './overlay-story-reports-openapi.mjs';
-
-const document = applyStoryReportsDraft(
-  JSON.parse(await readFile('docs/openapi/admin.json', 'utf8')),
-);
+const document = JSON.parse(await readFile('docs/openapi/admin.json', 'utf8'));
 const generated = await readFile('src/api/generated/zod/admin.ts', 'utf8');
 const operations = [];
 

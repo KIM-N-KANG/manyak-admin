@@ -28,6 +28,7 @@ vi.mock('next/navigation', () => ({
 const storyId = '00000002-0000-4000-8000-000000000002';
 const secret = '지어낸 신고 설명 KNK-2504-DETAIL-미노출';
 const latest = '2026-12-17T03:00:00.654321Z';
+let elapsedSeconds: number;
 let client: QueryClient;
 let detail: StoryReportDetail;
 let requests: { url: string; method: string; body: unknown }[];
@@ -86,6 +87,7 @@ beforeEach(() => {
   client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: Infinity } },
   });
+  elapsedSeconds = 25 * 3600;
   detail = base();
   requests = [];
   post = async () =>
@@ -107,7 +109,7 @@ beforeEach(() => {
               reasonCounts: { SPAM: 0, INAPPROPRIATE: 1, ETC: 1 },
               oldestReportedAt: '2026-12-16T01:00:00.123456Z',
               latestReportedAt: latest,
-              elapsedSeconds: 25 * 3600,
+              elapsedSeconds,
             },
           ],
           page: 1,
@@ -170,7 +172,7 @@ async function open() {
   };
 }
 
-it('목록은 신고 설명 없이 상태, 사유별 수, 24시간 초과를 보인다', async () => {
+it('목록은 신고 설명 없이 상태, 사유별 수, 24시간 이상 배지를 보인다', async () => {
   draw('list');
 
   expect(await screen.findByText('마지막 용의 계약')).toBeTruthy();
@@ -178,12 +180,56 @@ it('목록은 신고 설명 없이 상태, 사유별 수, 24시간 초과를 보
   expect(
     screen.getByText('도배와 홍보 0, 부적절한 내용 1, 기타 1'),
   ).toBeTruthy();
-  expect(screen.getByText('24시간 초과')).toBeTruthy();
+  expect(screen.getByText('24시간 이상')).toBeTruthy();
   expect(document.body.textContent).not.toContain(secret);
   expect(requests[0].url).toBe(
     '/api/moderation/reports?page=1&size=20&sort=oldestReportedAt&order=asc',
   );
 });
+
+it('경과 도움말은 두 기준 시각을 포함해 설명한다', async () => {
+  draw('list');
+  fireEvent.focus(await screen.findByRole('button', { name: '경과 도움말' }));
+
+  expect((await screen.findByRole('tooltip')).textContent).toBe(
+    '가장 오래된 미처리 신고부터 지금까지의 시간입니다. 12시간 이상 지나면 주황, 24시간 이상 지나면 빨강으로 보입니다.',
+  );
+});
+
+it.each([
+  [43199, null],
+  [43200, '12시간 이상'],
+  [43201, '12시간 이상'],
+  [86399, '12시간 이상'],
+  [86400, '24시간 이상'],
+  [86401, '24시간 이상'],
+] as const)('경과 %i초에 해당하는 배지만 표시한다', async (seconds, badge) => {
+  elapsedSeconds = seconds;
+  draw('list');
+
+  await screen.findByText('마지막 용의 계약');
+  expect(
+    screen.queryAllByText(/^(12|24)시간 이상$/).map((node) => node.textContent),
+  ).toEqual(badge ? [badge] : []);
+});
+
+it.each(['list', 'detail'] as const)(
+  '%s의 필수 값이 빠진 200 응답은 오류로 표시한다',
+  async (view) => {
+    get = () =>
+      Response.json(
+        view === 'list'
+          ? { items: [{}], page: 1, size: 20, totalPages: 1, totalElements: 1 }
+          : {
+              ...detail,
+              reports: [{ ...detail.reports[0], resolution: undefined }],
+            },
+      );
+    draw(view);
+    expect(await screen.findByText('데이터 불러오기 실패')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '신고 처리' })).toBeNull();
+  },
+);
 
 it('빈 목록과 403을 구분해 보인다', async () => {
   get = () =>
@@ -209,6 +255,7 @@ it('상세에서만 신고 설명을 보이고 URL과 브라우저 저장소, co
 
   draw();
   expect(await screen.findByText(secret)).toBeTruthy();
+  expect(screen.getAllByText('미처리')).toHaveLength(2);
   expect(window.location.href).not.toContain('KNK-2504');
 
   for (const storage of [localStorage, sessionStorage])
@@ -406,6 +453,18 @@ it.each([
     '삭제되지 않은 스토리입니다. 상세를 새로 불러왔습니다.',
   ],
   [404, {}, '스토리를 찾을 수 없습니다. 목록에서 다시 확인해 주세요.'],
+  [400, { code: 'INVALID_REQUEST' }, '입력값을 확인해 주세요.'],
+  [403, {}, '신고를 처리할 권한이 없습니다.'],
+  [
+    200,
+    { resolvedCount: 2 },
+    '신고를 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+  ],
+  [
+    200,
+    { status: 400, code: 'INVALID_REQUEST' },
+    '신고를 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+  ],
   [500, {}, '신고를 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'],
 ])(
   '%s 실패는 대화상자와 입력을 유지하고 문구를 보인다',
@@ -421,6 +480,13 @@ it.each([
     expect(await within(dialog).findByText(message)).toBeTruthy();
     expect(radio('문제 없음').checked).toBe(true);
     expect(memo.value).toBe('메모 유지');
+    expect(
+      screen.queryByText(/처리했습니다|이미 처리된 신고입니다/),
+    ).toBeNull();
+
+    if (status !== 409)
+      expect(requests.filter(({ method }) => method === 'GET')).toHaveLength(1);
+
     expect(confirm.disabled).toBe(false);
   },
 );

@@ -5,6 +5,9 @@ import {
   elapsed,
   emptyResolveForm,
   reasonCount,
+  reportDetail,
+  reportPage,
+  reportResult,
   type ReportStory,
   reportStoryState,
   resolveBody,
@@ -78,7 +81,7 @@ it('목록은 스토리 단위로 오래 기다린 순이고 신고 설명을 �
   const response = await call(
     '/moderation/reports?page=1&size=20&sort=oldestReportedAt&order=asc',
   );
-  const page = await response.json();
+  const page = reportPage.parse(await response.json());
 
   expect(response.status).toBe(200);
   expect(page).toMatchObject({ page: 1, size: 20 });
@@ -103,14 +106,15 @@ it('목록은 스토리 단위로 오래 기다린 순이고 신고 설명을 �
     openReportCount: 3,
     reasonCounts: { SPAM: 1, INAPPROPRIATE: 1, ETC: 1 },
   });
-  expect(first.latestReportedAt).toMatch(/\.\d{6}Z$/);
-  expect(first.elapsedSeconds).toBeGreaterThan(24 * 3600);
+  expect(first?.latestReportedAt).toMatch(/\.\d{6}Z$/);
+  expect(first?.elapsedSeconds).toBeGreaterThan(24 * 3600);
 });
 
 it('상세는 처리된 신고를 포함해 접수 순이고 마이크로초 기준값과 스토리 상태를 준다', async () => {
   const { status, body } = await detail(stories[1].storyId);
 
   expect(status).toBe(200);
+  expect(reportDetail.parse(body).reports.at(-1)?.resolution).toBeNull();
   expect(body.story).toMatchObject({
     storyId: stories[1].storyId,
     status: 'PUBLISHED',
@@ -266,6 +270,37 @@ it('고정 데이터 BFF는 생성 스키마와 서버와 같은 교차 조건�
     { resolution: 'NO_VIOLATION', reportedUntil: until, reason: ' ' },
   ])
     expect((await resolve(stories[1].storyId, body)).status).toBe(400);
+});
+
+it('기타 사유 100자와 메모 500자의 UTF-16 경계를 화면과 BFF가 같이 적용한다', async () => {
+  const form = {
+    ...emptyResolveForm,
+    resolution: 'TAKEN_DOWN',
+    takedownReason: 'ETC',
+    takedownDetail: '😀'.repeat(50),
+    memo: '😀'.repeat(250),
+  } as const;
+  const id = stories[1].storyId;
+  const { body } = await detail(id);
+
+  for (const field of ['memo', 'takedownDetail'] as const) {
+    const over = { ...form, [field]: form[field] + '가' };
+
+    expect(resolveFormProblem(over)).toBe(field);
+    expect(
+      (await resolve(id, resolveBody(over, body.latestOpenReportedAt))).status,
+    ).toBe(400);
+  }
+
+  expect(resolveFormProblem(form)).toBeNull();
+
+  const result = await resolve(
+    id,
+    resolveBody(form, body.latestOpenReportedAt),
+  );
+
+  expect(result.status).toBe(200);
+  expect(reportResult.parse(await result.json()).resolvedCount).toBe(3);
 });
 
 it('운영 fixture와 외부 출처 처리 요청을 차단한다', async () => {

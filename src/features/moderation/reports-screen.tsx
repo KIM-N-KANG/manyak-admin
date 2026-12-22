@@ -24,6 +24,8 @@ import { useReportResolve } from './report-resolve-dialog';
 import {
   elapsed,
   reasonCount,
+  reportDetail,
+  reportPage,
   reportReasonLabel,
   reportReasons,
   reportStoryState,
@@ -56,11 +58,11 @@ function Elapsed({ seconds }: { seconds: number }) {
       {text}
       {level === 'danger' ? (
         <span className="rounded-sm bg-destructive px-1.5 py-0.5 font-sans text-xs text-destructive-foreground">
-          24시간 초과
+          24시간 이상
         </span>
       ) : level === 'warning' ? (
         <span className="rounded-sm bg-warning-soft px-1.5 py-0.5 font-sans text-xs">
-          12시간 초과
+          12시간 이상
         </span>
       ) : null}
     </span>
@@ -72,6 +74,7 @@ export function ReportsScreen() {
     reportsListUrl,
     'oldestReportedAt',
     { page: '1', size: '20', sort: 'oldestReportedAt', order: 'asc' },
+    reportPage.parse,
   );
   const router = useRouter();
 
@@ -109,8 +112,8 @@ export function ReportsScreen() {
                 label: '경과',
                 help: (
                   <HelpTooltip label="경과 도움말">
-                    가장 오래된 미처리 신고부터 지금까지의 시간입니다. 12시간을
-                    넘으면 주황, 24시간을 넘으면 빨강으로 보입니다.
+                    가장 오래된 미처리 신고부터 지금까지의 시간입니다. 12시간
+                    이상 지나면 주황, 24시간 이상 지나면 빨강으로 보입니다.
                   </HelpTooltip>
                 ),
               },
@@ -164,7 +167,9 @@ export function ReportsScreen() {
 
 export function ReportDetailScreen({ storyId }: { storyId: string }) {
   const url = `/api/moderation/stories/${encodeURIComponent(storyId)}/reports`;
-  const query = useApi<StoryReportDetail>(url);
+  const query = useApi<StoryReportDetail>(url, true, {
+    parse: reportDetail.parse,
+  });
   const d = query.data;
   const missing =
     query.error instanceof FetchError && query.error.status === 404;
