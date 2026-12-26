@@ -1,24 +1,37 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 
 import {
-  type OpenReportsResponse,
-  type StoryReportsResponse,
+  OpenReportsResponse,
+  resolveReportsBodyReasonMax,
+  resolveReportsBodyTakedownReasonDetailMax,
+  ResolveReportsResponse,
+  StoryReportsResponse,
 } from '@/api/generated/zod/admin';
 import { type TakedownReason } from '@/features/stories/takedown';
 
-/**
- * 서버 OpenAPI는 응답 필드를 모두 선택으로 표기한다. 계약(MODERATION 4-2-16~17)은 모든 필드를 싣는다고 정하므로
- * 화면은 undefined를 빼고 null만 남긴 형태로 읽는다.
- */
-type Delivered<T> = T extends (infer Item)[]
-  ? Delivered<Item>[]
-  : T extends object
-    ? { [Key in keyof T]-?: Delivered<Exclude<T[Key], undefined>> }
-    : T;
+// 서버 문서에는 성공 응답의 required가 없다. 화면에서 읽는 키의 누락과 명시적인 null을 구분한다.
+const summary = OpenReportsResponse.shape.items.unwrap().element;
 
-export type StoryReportsPage = Delivered<z.infer<typeof OpenReportsResponse>>;
+export const reportPage = OpenReportsResponse.required().extend({
+  items: summary
+    .required()
+    .extend({
+      story: summary.shape.story.unwrap().required(),
+    })
+    .array(),
+});
+export const reportDetail = StoryReportsResponse.required().extend({
+  story: StoryReportsResponse.shape.story.unwrap().required(),
+  reports: StoryReportsResponse.shape.reports
+    .unwrap()
+    .element.required()
+    .array(),
+});
+export const reportResult = ResolveReportsResponse.required();
+
+export type StoryReportsPage = z.infer<typeof reportPage>;
 export type StoryReportSummary = StoryReportsPage['items'][number];
-export type StoryReportDetail = Delivered<z.infer<typeof StoryReportsResponse>>;
+export type StoryReportDetail = z.infer<typeof reportDetail>;
 /** 목록과 상세가 함께 쓰는 신고 대상 스토리 형태다. */
 export type ReportStory = StoryReportDetail['story'];
 export type StoryReport = StoryReportDetail['reports'][number];
@@ -137,8 +150,12 @@ export const emptyResolveForm: ResolveForm = {
 };
 
 // 서버 OpenAPI의 처리 요청은 교차 조건과 상세 사유의 공백 거부를 싣지 않는다. 화면이 계약(MODERATION 4-2-18)대로 먼저 막는다.
-const memoSchema = z.string().trim().min(1).max(500);
-const takedownDetailSchema = z.string().trim().min(1).max(100);
+// Kotlin String.length와 같은 UTF-16 코드 단위로 입력 길이를 센다.
+function validText(value: string, max: number) {
+  const length = value.trim().length;
+
+  return length > 0 && length <= max;
+}
 
 /**
  * 처리 대화상자 입력에서 처음 막히는 항목을 찾는다.
@@ -153,12 +170,12 @@ export function resolveFormProblem(form: ResolveForm) {
 
     if (
       form.takedownReason === 'ETC' &&
-      !takedownDetailSchema.safeParse(form.takedownDetail).success
+      !validText(form.takedownDetail, resolveReportsBodyTakedownReasonDetailMax)
     )
       return 'takedownDetail';
   }
 
-  if (!memoSchema.safeParse(form.memo).success) return 'memo';
+  if (!validText(form.memo, resolveReportsBodyReasonMax)) return 'memo';
 
   return null;
 }

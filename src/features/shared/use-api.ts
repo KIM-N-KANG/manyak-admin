@@ -12,10 +12,12 @@ export function useApi<T>(
   options: Pick<
     UseQueryOptions<T>,
     'refetchInterval' | 'placeholderData' | 'staleTime'
-  > = {},
+  > & { parse?: (value: unknown) => T } = {},
 ) {
+  const { parse, ...queryOptions } = options;
+
   return useQuery<T>({
-    ...options,
+    ...queryOptions,
     queryKey: [url],
     enabled,
     queryFn: async ({ signal, client }) => {
@@ -28,6 +30,8 @@ export function useApi<T>(
           status: number;
           headers: Headers;
         }>(url, { signal });
+
+        if (parse) return parse(response.data);
 
         return adminResponseValues(response.data, url) as T;
       } finally {

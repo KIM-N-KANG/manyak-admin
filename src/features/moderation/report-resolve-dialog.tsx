@@ -16,6 +16,7 @@ import {
 import {
   availableResolutions,
   emptyResolveForm,
+  reportResult,
   type Resolution,
   resolutions,
   resolveBody,
@@ -59,6 +60,8 @@ export function useReportResolve({
   const takenDown = Boolean(story?.takenDownAt) && !story?.deletedAt;
 
   function change(value: boolean) {
+    if (value) setSuccess(null);
+
     setOpen(value);
     setForm(emptyResolveForm);
     setError('');
@@ -84,7 +87,7 @@ export function useReportResolve({
 
     try {
       const response = await customInstance<{
-        data: { resolvedCount: number; remainingOpenCount: number };
+        data: unknown;
       }>(
         `/api/moderation/stories/${encodeURIComponent(story.storyId)}/reports/resolve`,
         {
@@ -93,10 +96,18 @@ export function useReportResolve({
         },
       );
 
+      const result = reportResult.parse(response.data);
+
+      if (
+        result.storyId !== story.storyId ||
+        result.resolution !== form.resolution
+      )
+        throw new Error('신고 처리 결과가 요청과 일치하지 않는다.');
+
       change(false);
       setSuccess((last) => ({
         key: (last?.key ?? 0) + 1,
-        message: resolvedMessage(response.data),
+        message: resolvedMessage(result),
       }));
       await Promise.all([invalidateList(), refetchDetail()]);
     } catch (failure) {
