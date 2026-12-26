@@ -410,7 +410,67 @@ export const TakedownBody = zod
     }),
   );
 
-export const TakedownResponse = zod.unknown();
+export const TakedownResponse = zod.object({
+  storyId: zod.uuid(),
+  visibility: zod.enum(['PRIVATE']),
+  takedownReason: zod.enum([
+    'SEXUAL_CONTENT',
+    'COPYRIGHT_INFRINGEMENT',
+    'HATE_SPEECH',
+    'ETC',
+  ]),
+  takedownReasonDetail: zod.string().nullable(),
+  takenDownAt: zod.iso.datetime({ offset: true }),
+});
+
+export const ResolveReportsParams = zod.object({
+  storyId: zod.uuid(),
+});
+
+export const resolveReportsBodyTakedownReasonDetailMax = 100;
+
+export const resolveReportsBodyReasonMax = 500;
+
+export const resolveReportsBodyReasonRegExp = new RegExp(
+  '[\\s\\S]*[^\\u0009-\\u000D\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000][\\s\\S]*',
+);
+
+export const ResolveReportsBody = zod.object({
+  resolution: zod
+    .enum(['TAKEN_DOWN', 'NO_VIOLATION', 'STORY_DELETED'])
+    .nullable(),
+  reportedUntil: zod.iso
+    .datetime({ offset: true })
+    .nullable()
+    .describe('관리자가 본 가장 최근 신고의 접수 시각. 마이크로초 단위로 비교'),
+  takedownReasonCode: zod
+    .enum(['SEXUAL_CONTENT', 'COPYRIGHT_INFRINGEMENT', 'HATE_SPEECH', 'ETC'])
+    .nullish()
+    .describe('TAKEN_DOWN일 때 필수, 다른 결과에서는 생략 또는 null'),
+  takedownReasonDetail: zod
+    .string()
+    .min(1)
+    .max(resolveReportsBodyTakedownReasonDetailMax)
+    .nullish()
+    .describe('takedownReasonCode가 ETC일 때 필수, 다른 경우 생략 또는 null'),
+  reason: zod
+    .string()
+    .min(1)
+    .max(resolveReportsBodyReasonMax)
+    .regex(resolveReportsBodyReasonRegExp)
+    .nullable(),
+});
+
+export const ResolveReportsResponse = zod.object({
+  storyId: zod.uuid().optional(),
+  resolution: zod
+    .enum(['TAKEN_DOWN', 'NO_VIOLATION', 'STORY_DELETED'])
+    .optional(),
+  resolvedCount: zod.number().optional(),
+  resolvedAt: zod.iso.datetime({ offset: true }).optional(),
+  takenDown: zod.boolean().optional(),
+  remainingOpenCount: zod.number().optional(),
+});
 
 export const ReleaseParams = zod.object({
   submissionId: zod.uuid(),
@@ -423,7 +483,12 @@ export const ReleaseBody = zod.object({
   reason: zod.string().min(releaseBodyReasonMin).max(releaseBodyReasonMax),
 });
 
-export const ReleaseResponse = zod.unknown();
+export const ReleaseResponse = zod.object({
+  submissionId: zod.uuid().optional(),
+  status: zod.enum(['PENDING', 'APPROVED', 'REJECTED', 'FAILED']).optional(),
+  attempt: zod.number().optional(),
+  releasedAt: zod.iso.datetime({ offset: true }).optional(),
+});
 
 export const SuspendParams = zod.object({
   memberId: zod.uuid(),
@@ -1538,13 +1603,213 @@ export const SubmissionsQueryParams = zod.object({
   order: zod.string().regex(submissionsQueryOrderRegExp),
 });
 
-export const SubmissionsResponse = zod.unknown();
+export const SubmissionsResponse = zod.object({
+  items: zod
+    .array(
+      zod.object({
+        submissionId: zod.uuid().optional(),
+        kind: zod.enum(['CREATE', 'UPDATE', 'PUBLISH']).optional(),
+        status: zod
+          .enum(['PENDING', 'HELD', 'APPROVED', 'REJECTED', 'FAILED'])
+          .optional(),
+        story: zod
+          .object({
+            storyId: zod.uuid().nullish(),
+            title: zod.string().optional(),
+          })
+          .optional(),
+        owner: zod
+          .object({
+            memberId: zod.uuid().optional(),
+            nickname: zod.string().optional(),
+            status: zod.enum(['ACTIVE', 'SUSPENDED', 'DELETED']).optional(),
+            createdAt: zod.iso.datetime({ offset: true }).optional(),
+            isAdmin: zod.boolean().optional(),
+          })
+          .optional(),
+        issueCount: zod.number().optional(),
+        issueRules: zod.array(zod.string()).optional(),
+        firstIssueReason: zod.string().nullish(),
+        holdReason: zod.string().nullish(),
+        errorCode: zod.string().nullish(),
+        attempt: zod
+          .number()
+          .optional()
+          .describe('선점과 재제출마다 증가하는 실행 구분 번호'),
+        createdAt: zod.iso.datetime({ offset: true }).optional(),
+        decidedAt: zod.iso.datetime({ offset: true }).nullish(),
+        heldAt: zod.iso.datetime({ offset: true }).nullish(),
+      }),
+    )
+    .optional(),
+  page: zod.number().optional(),
+  size: zod.number().optional(),
+  totalElements: zod.number().optional(),
+  totalPages: zod.number().optional(),
+});
 
 export const SubmissionParams = zod.object({
   submissionId: zod.string(),
 });
 
-export const SubmissionResponse = zod.unknown();
+export const SubmissionResponse = zod.object({
+  submissionId: zod.uuid().optional(),
+  kind: zod.enum(['CREATE', 'UPDATE', 'PUBLISH']).optional(),
+  status: zod
+    .enum(['PENDING', 'HELD', 'APPROVED', 'REJECTED', 'FAILED'])
+    .optional(),
+  story: zod
+    .object({
+      storyId: zod.uuid().nullish(),
+      title: zod.string().optional(),
+    })
+    .optional(),
+  owner: zod
+    .object({
+      memberId: zod.uuid().optional(),
+      nickname: zod.string().optional(),
+      status: zod.enum(['ACTIVE', 'SUSPENDED', 'DELETED']).optional(),
+      createdAt: zod.iso.datetime({ offset: true }).optional(),
+      isAdmin: zod.boolean().optional(),
+    })
+    .optional(),
+  issueCount: zod.number().optional(),
+  issueRules: zod.array(zod.string()).optional(),
+  firstIssueReason: zod.string().nullish(),
+  holdReason: zod.string().nullish(),
+  errorCode: zod.string().nullish(),
+  attempt: zod
+    .number()
+    .optional()
+    .describe('선점과 재제출마다 증가하는 실행 구분 번호'),
+  createdAt: zod.iso.datetime({ offset: true }).optional(),
+  decidedAt: zod.iso.datetime({ offset: true }).nullish(),
+  heldAt: zod.iso.datetime({ offset: true }).nullish(),
+  fields: zod
+    .object({
+      title: zod.string().optional(),
+      oneLineIntro: zod.string().nullish(),
+      description: zod.string().nullish(),
+      protagonistName: zod.string().nullish(),
+      genres: zod.array(zod.string()).optional(),
+      visibility: zod.string().optional(),
+      characterNames: zod.array(zod.string()).optional(),
+    })
+    .optional(),
+  issues: zod
+    .array(
+      zod.object({
+        path: zod.string().optional(),
+        type: zod.string().optional(),
+        rule: zod.string().optional(),
+        reason: zod.string().optional(),
+      }),
+    )
+    .optional(),
+  imageResults: zod
+    .array(
+      zod.object({
+        path: zod.string().optional(),
+        label: zod.string().optional(),
+        moderationStatus: zod
+          .enum(['APPROVED', 'REJECTED', 'ERROR', 'PENDING'])
+          .optional(),
+        errorCode: zod.string().nullish(),
+      }),
+    )
+    .optional(),
+  retryCount: zod.number().optional(),
+  updatedAt: zod.iso.datetime({ offset: true }).optional(),
+});
+
+export const StoryReportsParams = zod.object({
+  storyId: zod.uuid(),
+});
+
+export const StoryReportsResponse = zod.object({
+  storyId: zod.uuid().optional(),
+  story: zod
+    .object({
+      storyId: zod.uuid().optional(),
+      title: zod.string().optional(),
+      status: zod.enum(['DRAFT', 'PUBLISHED']).optional(),
+      visibility: zod.enum(['PUBLIC', 'PRIVATE']).optional(),
+      takenDownAt: zod.iso.datetime({ offset: true }).nullish(),
+      deletedAt: zod.iso.datetime({ offset: true }).nullish(),
+    })
+    .optional(),
+  openReportCount: zod.number().optional(),
+  latestOpenReportedAt: zod.iso
+    .datetime({ offset: true })
+    .nullish()
+    .describe(
+      '가장 최근 미처리 신고의 접수 시각. 신고 처리의 reportedUntil로 보낸다',
+    ),
+  reports: zod
+    .array(
+      zod.object({
+        reason: zod.enum(['SPAM', 'INAPPROPRIATE', 'ETC']).optional(),
+        detail: zod.string().nullish(),
+        reportedAt: zod.iso.datetime({ offset: true }).optional(),
+        resolution: zod
+          .enum(['TAKEN_DOWN', 'NO_VIOLATION', 'STORY_DELETED'])
+          .nullish(),
+        resolvedAt: zod.iso.datetime({ offset: true }).nullish(),
+      }),
+    )
+    .optional(),
+  truncated: zod.boolean().optional(),
+});
+
+export const openReportsQuerySizeMax = 100;
+
+export const openReportsQuerySortRegExp = new RegExp('oldestReportedAt');
+export const openReportsQueryOrderRegExp = new RegExp('asc|desc');
+
+export const OpenReportsQueryParams = zod.object({
+  page: zod.number().min(1),
+  size: zod.number().min(1).max(openReportsQuerySizeMax),
+  sort: zod.string().regex(openReportsQuerySortRegExp),
+  order: zod.string().regex(openReportsQueryOrderRegExp),
+});
+
+export const OpenReportsResponse = zod.object({
+  items: zod
+    .array(
+      zod.object({
+        story: zod
+          .object({
+            storyId: zod.uuid().optional(),
+            title: zod.string().optional(),
+            status: zod.enum(['DRAFT', 'PUBLISHED']).optional(),
+            visibility: zod.enum(['PUBLIC', 'PRIVATE']).optional(),
+            takenDownAt: zod.iso.datetime({ offset: true }).nullish(),
+            deletedAt: zod.iso.datetime({ offset: true }).nullish(),
+          })
+          .optional(),
+        openReportCount: zod.number().optional(),
+        reasonCounts: zod
+          .record(zod.string(), zod.number())
+          .optional()
+          .describe(
+            '미처리 신고의 사유별 수. SPAM, INAPPROPRIATE, ETC 키를 항상 싣는다',
+          ),
+        oldestReportedAt: zod.iso.datetime({ offset: true }).optional(),
+        latestReportedAt: zod.iso
+          .datetime({ offset: true })
+          .optional()
+          .describe(
+            '마이크로초까지. 신고 처리의 reportedUntil로 그대로 보낸다',
+          ),
+        elapsedSeconds: zod.number().optional(),
+      }),
+    )
+    .optional(),
+  page: zod.number().optional(),
+  size: zod.number().optional(),
+  totalElements: zod.number().optional(),
+  totalPages: zod.number().optional(),
+});
 
 export const Metrics1QueryParams = zod.object({
   request: zod.object({
@@ -1554,7 +1819,38 @@ export const Metrics1QueryParams = zod.object({
   }),
 });
 
-export const Metrics1Response = zod.unknown();
+export const Metrics1Response = zod.object({
+  asOf: zod.iso.datetime({ offset: true }).optional(),
+  from: zod.iso.date().optional(),
+  to: zod.iso.date().optional(),
+  decided: zod.number().optional(),
+  approved: zod.number().optional(),
+  rejected: zod.number().optional(),
+  rejectionRate: zod.number().nullish(),
+  failed: zod.number().optional(),
+  held: zod.number().optional(),
+  pending: zod.number().optional(),
+  daily: zod
+    .array(
+      zod.object({
+        date: zod.iso.date().optional(),
+        submitted: zod.number().optional(),
+        approved: zod.number().optional(),
+        rejected: zod.number().optional(),
+        failed: zod.number().optional(),
+      }),
+    )
+    .optional(),
+  rejectionRules: zod
+    .array(
+      zod.object({
+        rule: zod.string().optional(),
+        type: zod.string().optional(),
+        submissions: zod.number().optional(),
+      }),
+    )
+    .optional(),
+});
 
 export const holdsQueryQuerySizeMax = 100;
 
@@ -1572,7 +1868,31 @@ export const HoldsQueryParams = zod.object({
   }),
 });
 
-export const HoldsResponse = zod.unknown();
+export const HoldsResponse = zod.object({
+  items: zod
+    .array(
+      zod.object({
+        submissionId: zod.uuid().optional(),
+        kind: zod.enum(['CREATE', 'UPDATE', 'PUBLISH']).optional(),
+        storyId: zod.uuid().nullish(),
+        ownerId: zod
+          .uuid()
+          .nullish()
+          .describe(
+            '소유 회원 공개 식별자. 게스트 소유 스토리와 탈퇴 정리 뒤의 공개 검수(PUBLISH)는 null',
+          ),
+        holdReason: zod.string().optional(),
+        attempt: zod.number().optional(),
+        heldAt: zod.iso.datetime({ offset: true }).optional(),
+        createdAt: zod.iso.datetime({ offset: true }).optional(),
+      }),
+    )
+    .optional(),
+  page: zod.number().optional(),
+  size: zod.number().optional(),
+  totalElements: zod.number().optional(),
+  totalPages: zod.number().optional(),
+});
 
 export const membersQueryQuerySizeMax = 100;
 
@@ -2617,6 +2937,7 @@ export const AuditLogsQueryParams = zod.object({
         'ORIGINAL_UPDATED',
         'ORIGINAL_THUMBNAIL_DELETED',
         'STORY_TAKEN_DOWN',
+        'STORY_REPORTS_RESOLVED',
         'SUBMISSION_HOLD_RELEASED',
       ])
       .nullish(),

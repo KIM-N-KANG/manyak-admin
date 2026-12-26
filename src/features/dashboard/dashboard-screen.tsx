@@ -13,6 +13,7 @@ import {
   SummaryCardSkeleton,
 } from '@/components/admin/loading-ui';
 import { DefinitionText } from '@/features/analytics/metric-definition';
+import { overviewSignupDefinition } from '@/features/analytics/metric-definitions-data';
 import { AnalyticsSection } from '@/features/dashboard/analytics-section';
 import {
   dailyMetrics,
@@ -140,7 +141,9 @@ export function DashboardScreen() {
       detailTitle={`오늘 ${today.toLocaleString('ko-KR')}${unit}, 누적 ${total.toLocaleString('ko-KR')}${unit}`}
       help={
         <HelpTooltip label={`${label} 집계 안내`}>
-          <DefinitionText index={77} />
+          <DefinitionText
+            index={key === 'joined' ? overviewSignupDefinition : 77}
+          />
           {key === 'joined' && s ? (
             <p className="mt-2">
               탈퇴한 회원을 포함한 가입자 수입니다. 현재 회원{' '}

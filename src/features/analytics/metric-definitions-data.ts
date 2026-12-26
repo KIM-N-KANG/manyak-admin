@@ -197,7 +197,7 @@ export const metricDefinitions = [
     '신규 가입자 카드와 차트',
     '서버 DB',
     '회원, 탈퇴 회원 포함, 팀 계정 제외',
-    '그날 만들어진 회원 계정 수<br>Amplitude 신규 방문자와 다르고 탈퇴 뒤 같은 소셜 계정으로 다시 가입한 회원은 새 계정만 셈',
+    '그날 만들어진 회원 계정 수<br>Amplitude 신규 방문자와 다르고 탈퇴 뒤 같은 소셜 계정으로 다시 가입한 회원은 새 계정만 셈<br>다시 가입한 회원이 생기면 예전 계정을 만든 날의 값이 나중에 줄어들 수 있음',
     '계정 생성 시각의 KST 날짜',
   ],
   [
@@ -882,6 +882,14 @@ export const metricDefinitions = [
   ],
   [
     '개요',
+    '가입자 카드',
+    '서버 DB',
+    '회원, 탈퇴 회원 포함, 팀 계정 제외',
+    '선택 기간의 일별 신규 가입자 수 합이며 신규 가입자는 사용자 가입 탭과 같음<br>탈퇴 뒤 같은 소셜 계정으로 다시 가입한 회원은 새 계정만 셈<br>다시 가입한 회원이 생기면 예전 계정을 만든 날의 값이 나중에 줄어들 수 있음<br>증감은 같은 길이의 직전 기간 합 대비<br>작은 줄의 오늘은 KST 자정부터 센 신규 가입자, 누적은 서비스 시작부터 센 전체 회원 계정 수이며 다시 가입한 회원의 예전 계정도 셈',
+    '선택 기간과 직전 기간',
+  ],
+  [
+    '개요',
     'AI 비용 카드',
     'Langfuse와 서버 DB',
     '팀 계정을 포함한 모든 AI 호출',
@@ -892,4 +900,6 @@ export const metricDefinitions = [
 
 export const overviewAiCostDefinition = metricDefinitions.length - 1;
 
-export const activityHoursDefinitionStart = metricDefinitions.length - 5;
+export const overviewSignupDefinition = metricDefinitions.length - 2;
+
+export const activityHoursDefinitionStart = metricDefinitions.length - 6;

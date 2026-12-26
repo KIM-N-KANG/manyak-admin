@@ -397,7 +397,9 @@ it('인프라는 평균 선과 평균 / 최대 표·툴팁을 표시하며 최�
 
   const data = infraMetricsFixture('2026-10-21', '2026-10-21');
   const at = data.host!.cpu[0].at;
-  const next = new Date(Date.parse(at) + 300000).toISOString();
+  const next = new Date(
+    Date.parse(at) + data.periodSeconds * 1000,
+  ).toISOString();
 
   data.host!.cpu = [
     { at, value: 4.1 },

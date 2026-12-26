@@ -11,6 +11,8 @@ import { deletedStories, stories } from '@/fixtures/entities';
 import { inPeriod, paginate, validatePeriod } from '@/fixtures/query';
 
 import { moderationRows } from './moderation';
+import { closeStoryReports } from './story-reports';
+import { isStoryReportPath, storyReportsFixture } from './story-reports-route';
 
 export async function moderationRoute(request: Request) {
   const guard = productionDataSourceError();
@@ -120,6 +122,9 @@ export async function moderationRoute(request: Request) {
       });
     }
 
+    if (isStoryReportPath(path))
+      return storyReportsFixture(request, path, body);
+
     const id = decodeURIComponent(path.split('/')[3]);
 
     if (path.startsWith('/moderation/stories/')) {
@@ -142,6 +147,8 @@ export async function moderationRoute(request: Request) {
       story.takenDownAt = new Date().toISOString();
       story.takedownReason = input.reasonCode;
       story.takedownReasonDetail = input.reasonDetail ?? null;
+      // 공개 중단 API로 내려도 그 스토리의 미처리 신고를 공개 중단으로 함께 닫는다.
+      closeStoryReports(story.storyId, 'TAKEN_DOWN');
 
       return Response.json({
         storyId: story.storyId,

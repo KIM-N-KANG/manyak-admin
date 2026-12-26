@@ -48,6 +48,7 @@ const entries = [
   ['/members', '회원'],
   ['/stories', '스토리'],
   ['/moderation/submissions', '검수 제출'],
+  ['/moderation/reports', '신고 처리'],
   ['/originals', '오리지널'],
   ['/home-sections', '홈 섹션'],
   ['/chats', '채팅'],
@@ -96,7 +97,7 @@ describe('관리자 메뉴 구조', () => {
     ).toHaveLength(6);
     expect(
       within(nav).getByRole('region', { name: '관리' }).querySelectorAll('a'),
-    ).toHaveLength(10);
+    ).toHaveLength(11);
     expect(
       within(nav).getByRole('region', { name: '알림' }).querySelectorAll('a'),
     ).toHaveLength(3);
